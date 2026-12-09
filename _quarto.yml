@@ -4,6 +4,8 @@ project:
   resources:
     - assets/cosmos/
     - assets/site-ui.js
+    - assets/blog-views.js
+    - assets/blog-views.css
     - robots.txt
     - googleddd6d2c58230dd06.html
 
@@ -35,7 +37,9 @@ website:
 format:
   html:
     theme: darkly
-    css: styles.css
+    css:
+      - styles.css
+      - assets/blog-views.css
     include-before-body: _includes/cosmos.html
     include-after-body: _includes/site-ui.html
     toc: true
