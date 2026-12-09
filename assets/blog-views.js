@@ -62,7 +62,6 @@
         headers: { "x-bsz-referer": `${siteOrigin}${path}` },
         credentials: "omit",
         referrerPolicy: "no-referrer",
-        cache: "no-store",
         signal: controller.signal,
       });
       if (!response.ok) throw new Error("View counter unavailable");
