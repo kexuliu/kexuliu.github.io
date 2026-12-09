@@ -3,11 +3,14 @@ title: ""
 pagetitle: "Blog"
 page-layout: full
 toc: false
+body-classes: blog-index
 listing:
   contents: "*/index.qmd"
   type: default
   sort: "date desc"
-  fields: [date, title, description, categories]
+  fields: [image, title, description, date, duration]
+  image-align: left
+  date-format: "MMMM D, YYYY"
   sort-ui: false
   filter-ui: false
 ---

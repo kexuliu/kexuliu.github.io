@@ -1,0 +1,287 @@
+/* Only the opening figure uses the typography of the benchmark landscape. */
+@font-face {
+  font-family: "Overview Sans";
+  src: url("assets/overview/source-sans.ttf") format("truetype");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Overview Hand";
+  src: url("assets/overview/patrick-hand.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allison";
+  src: url("assets/byline/Allison-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+.release {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  row-gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.release > * { white-space: nowrap; }
+.release > * + *::before { content: "·"; margin: 0 10px; color: #868681; }
+.release .byline {
+  color: var(--ink);
+  font: 400 34px/1 "Allison", "Snell Roundhand", cursive;
+}
+.opening {
+  max-width: calc(var(--reading-width) + 48px);
+  margin-inline: auto;
+  padding-inline: 24px;
+  text-align: left;
+}
+.opening p { margin: 0 0 1em; text-wrap: pretty; }
+.overview {
+  --navy: #253d5c;
+  --overview-sans: "Overview Sans", var(--sans);
+  margin: 40px auto 20px;
+  padding: 0 24px;
+  max-width: 1200px;
+  color: #15202c;
+  font: 15px/1.25 var(--overview-sans);
+}
+.overview a { text-decoration: none; }
+.overview a:hover, .overview a:focus-visible { color: var(--accent); }
+.overview a:focus-visible, .examples-toggle:focus-visible {
+  outline: 2px solid #287aaa;
+  outline-offset: 3px;
+}
+.overview-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 20px;
+  flex-wrap: wrap;
+}
+.overview-heading h2 {
+  margin: 0;
+  font: 700 clamp(20px, 2vw, 25px)/1.22 var(--serif);
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+.overview-heading > span {
+  font-weight: 720;
+  font-size: 12px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #43556b;
+}
+.outcome-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 7px 20px;
+  margin: 15px 0;
+  color: #26394e;
+  font-weight: 600;
+}
+.outcome-key > span { display: inline-flex; align-items: center; gap: 7px; }
+.outcome {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 1.65px solid #172331;
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex: none;
+}
+.outcome[data-outcome="turn"] { background: #f6e79a; }
+.outcome[data-outcome="context"] {
+  background: radial-gradient(white 0 1px,transparent 1.2px) 0 0/4px 4px, #73c5a3;
+}
+.outcome[data-outcome="recovery"] {
+  background: repeating-linear-gradient(135deg,#f59972 0 2px,white 2px 4px);
+}
+.outcome[data-outcome="task"] {
+  background: repeating-linear-gradient(45deg,#e7ad46 0 2px,white 2px 4px);
+}
+.outcome[data-outcome="quality"] {
+  background: radial-gradient(white 0 1px,transparent 1.2px) 0 0/4px 4px, #ae93e2;
+}
+.approach-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px;
+}
+.approach {
+  --tint: #d8e9fb;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  align-content: start;
+  padding: 13px 12px 14px;
+  border: 2px dashed var(--navy);
+  background: linear-gradient(180deg,#f7f9fc 0%,#e6edf9 39%,#fff 79%);
+}
+.approach[data-approach="replay"] { --tint:#ffe2d0; }
+.approach[data-approach="simulation"] { --tint:#d8efe2; }
+.approach[data-approach="human"] { --tint:#e9e1fa; }
+.approach h3 {
+  margin: 0;
+  padding: 0;
+  font: 740 18px/1.15 var(--overview-sans);
+  text-align: center;
+}
+.approach h3 a {
+  display: block;
+  padding: 5px 4px 6px;
+  border: 1px solid #1e324824;
+  border-radius: 4px;
+  background: var(--tint);
+}
+.approach-rule {
+  margin: 10px 2px 16px;
+  color: #203549;
+  font: 500 15px/1.26 var(--overview-sans);
+  text-wrap: pretty;
+}
+.study-list {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 15px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.study-list li {
+  display: grid;
+  grid-template-columns: 15px 32px minmax(0,1fr);
+  align-items: start;
+  gap: 6px;
+}
+.study-list .outcome { margin-top: 3px; }
+.study-mark {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #40526a;
+}
+.study-mark img { display: block; object-fit: contain; }
+.study-copy { display: block; padding-left: 2px; }
+.study-copy a { font-size: 17px; line-height: 1.14; font-weight: 790; }
+.study-credit {
+  display: block;
+  margin: 1px 0 3px;
+  font-weight: 620;
+  color: #384f6a;
+  font-size: 14px;
+}
+.study-test { display: block; font-size: 14.5px; line-height: 1.22; color: #223343; text-wrap: pretty; }
+.approach-art {
+  display: block;
+  width: 145px;
+  height: 106px;
+  margin: 13px auto 7px;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.approach-question {
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  font: 400 20px/1.14 "Overview Hand", var(--serif);
+}
+.overview figcaption { margin-top: 10px; }
+.overview .overview-download { color: var(--accent); white-space: nowrap; }
+.examples-toggle { display: none; }
+
+/* Align successive benchmark entries even when a title wraps. */
+@supports (grid-template-rows: subgrid) {
+  .approach {
+    grid-row: span 7;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .study-list { grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+  .study-list li + li { padding-top: 15px; }
+}
+@media screen and (min-width: 1101px) and (max-width: 1179px) {
+  .study-copy a { font-size: 16px; }
+}
+@media screen and (max-width: 1100px) {
+  .overview { max-width: 870px; }
+  .approach-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+  .outcome-key { justify-content: flex-start; gap: 7px 16px; }
+  .approach { padding: 16px; }
+}
+@media screen and (max-width: 650px) {
+  .overview { margin-top: 30px; padding: 0 20px; }
+  .overview-heading > span { display: none; }
+  .approach-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .approach {
+    grid-row: auto;
+    grid-template-columns: minmax(0,1fr) 86px;
+    grid-template-rows: auto auto auto auto;
+    gap: 0 9px;
+    padding: 12px;
+    background: linear-gradient(165deg,#eaf0fb,white 85%);
+  }
+  .approach h3 { grid-area: 1 / 1; font-size: 17px; text-align: left; }
+  .approach h3 a { padding-inline: 7px; }
+  .approach-rule { grid-area: 2 / 1; margin: 8px 0 0; }
+  .approach-art { grid-area: 1 / 2 / 3 / 3; width: 100%; height: 78px; margin: auto; }
+  .approach-question { grid-area: 3 / 1 / 4 / -1; font-size: 18px; margin-top: 12px; }
+  .study-list { grid-area: 4 / 1 / 5 / -1; grid-template-rows: auto; gap: 14px; margin: 16px 0 4px; }
+  .study-list li + li { padding-top: 0; }
+  .examples-toggle {
+    display: block;
+    padding: 9px 0;
+    margin: 0 0 7px;
+    color: var(--navy);
+    background: transparent;
+    border: 0;
+    font: 650 14px var(--overview-sans);
+    cursor: pointer;
+  }
+  .examples-toggle::before { content: "+ "; }
+  .examples-toggle[aria-expanded="true"]::before { content: "− "; }
+  .overview.compact .outcome-key, .overview.compact .study-list { display: none; }
+}
+@media (max-width: 560px) {
+  .opening { padding-inline: 20px; }
+  .release .reading-stats { flex-basis: 100%; }
+  .release .reading-stats::before { content: none; }
+}
+@media screen and (max-width: 370px) {
+  .approach h3 { grid-column: 1 / -1; }
+  .approach-art { grid-row: 2; }
+}
+@media print {
+  .overview-download { display: none; }
+  .article-header { padding: 8px 0 18px; }
+  .article-header h1 { font-size: 22px; }
+  .release { margin-top: 9px; }
+  .opening { font-size: 15px; line-height: 1.42; padding: 0; }
+  .overview {
+    break-inside: avoid;
+    break-after: page;
+    print-color-adjust: exact;
+    padding: 0;
+    margin: 24px 0 0;
+  }
+  .overview-heading h2 { font-size: 18px; }
+  .overview-heading > span { font-size: 10px; }
+  .outcome-key { margin: 8px 0; gap: 5px; }
+  .outcome { width: 12px; height: 12px; }
+  .approach-grid { gap: 6px; }
+  .approach { padding: 7px; border-width: 1px; }
+  .approach-art { height: 68px; width: 95px; margin: 9px auto; }
+  .approach h3, .study-copy a { font-size: 13px; }
+  .study-copy { line-height: 1; padding: 0; }
+  .approach-rule, .study-credit, .study-test, .outcome-key { font-size: 11.5px; }
+  .approach-rule { margin: 6px 0 10px; }
+  .study-credit { line-height: 1.15; }
+  .study-list li { grid-template-columns: 12px 23px minmax(0,1fr); gap: 3px; }
+  .study-mark { font-size: 10px; }
+  .study-mark img { width: 22px; height: 22px; }
+  .study-list li + li { padding-top: 9px; }
+  .approach-question { font-size: 15px; }
+  .overview figcaption { font-size: 11px; }
+}

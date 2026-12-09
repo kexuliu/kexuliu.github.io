@@ -1,0 +1,1671 @@
+---
+title: "Benchmarking Full-Duplex Voice Interaction Models 1: How Simulated Conversations Shape What We Measure"
+description: "**TL;DR** Full-duplex voice benchmarks differ in how they construct the conversations they score. We can fix both sides up to a chosen instant, replay only the user’s turns, or let a simulator or a person respond. That choice determines which interactions we can reproduce and compare across models."
+author: Kexu Liu
+date: 2026-12-10
+image: cover.jpg
+image-alt: "Duplex Evaluation 01, with personal blogs below, between waves of amber and blue"
+duration: "9 min read"
+draft: false
+toc: false
+navbar: false
+page-navigation: false
+open-graph:
+  image: share.jpg
+twitter-card:
+  image: share.jpg
+  card-style: summary_large_image
+format:
+  html:
+    template: _essay.html
+    minimal: true
+    theme: none
+    anchor-sections: false
+    link-external-newwindow: false
+resources:
+  - assets/
+  - article.js
+  - series.css
+  - overview.css
+  - figures.css
+  - cover.jpg
+  - share.jpg
+---
+
+
+```{=html}
+<header class="article-header quarto-title-block" id="title-block-header">
+      <h1>
+        Benchmarking Full-Duplex Voice Interaction Models 1:<br />
+        How Simulated Conversations Shape What We Measure
+      </h1>
+      <p class="meta release">
+        <span class="byline">Kexu Liu</span>
+        <time datetime="2026-12-10">December 10, 2026</time>
+        <span
+          class="reading-stats"
+          title="Estimated at 220 words per minute for the article text, headings, and captions. References, margin notes, and figure controls are excluded."
+          ><span id="read-time">9</span> min read ·
+          <span id="word-count">1,811</span> words</span
+        >
+      </p>
+    </header>
+
+    <div class="opening">
+      <p class="article-summary">
+        <strong>TL;DR</strong> Full-duplex voice benchmarks differ in how they
+        construct the conversations they score. We can fix both sides up to a
+        chosen instant, replay only the user’s turns, or let a simulator or a
+        person respond. That choice determines which interactions we can
+        reproduce and compare across models.
+      </p>
+    </div>
+
+    <figure
+      class="overview"
+      id="overview"
+      data-figure="overview"
+      aria-labelledby="overview-title"
+      aria-describedby="overview-caption"
+    >
+      <div class="overview-heading">
+        <h2 id="overview-title">Four ways to construct a test conversation</h2>
+        <span>12 selected examples</span>
+      </div>
+      <button
+        class="examples-toggle"
+        type="button"
+        hidden
+        aria-expanded="false"
+        aria-controls="approach-grid outcome-key"
+      >
+        Show benchmark examples
+      </button>
+      <div class="outcome-key" id="outcome-key">
+        <strong>Outcome shown</strong>
+        <span
+          ><i class="outcome" data-outcome="turn" aria-hidden="true"></i
+          >Turn-taking</span
+        >
+        <span
+          ><i class="outcome" data-outcome="context" aria-hidden="true"></i
+          >Dialogue context</span
+        >
+        <span
+          ><i class="outcome" data-outcome="recovery" aria-hidden="true"></i
+          >Recovery</span
+        >
+        <span
+          ><i class="outcome" data-outcome="task" aria-hidden="true"></i>Task
+          completion</span
+        >
+        <span
+          ><i class="outcome" data-outcome="quality" aria-hidden="true"></i
+          >Perceived quality</span
+        >
+      </div>
+      <div class="approach-grid" id="approach-grid">
+        <section
+          class="approach"
+          data-approach="probe"
+          aria-labelledby="overview-probe"
+        >
+          <h3 id="overview-probe">
+            <a href="#probe">Fixed conversational state</a>
+          </h3>
+          <p class="approach-rule">
+            Fix both sides of the dialogue up to the moment under test.
+          </p>
+          <ul class="study-list">
+            <li data-example="r1">
+              <i class="outcome" data-outcome="turn" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/w-ntu.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2025</span></span
+              >
+              <span class="study-copy">
+                <a href="https://arxiv.org/abs/2503.04721">Full-Duplex-Bench</a>
+                <span class="study-credit">Lin · NTU Taiwan</span>
+                <span class="study-test"
+                  ><span class="speech-time">Turn-taking. </span>The same
+                  recorded pause tests whether each model waits.</span
+                >
+              </span>
+            </li>
+            <li data-example="r3">
+              <i class="outcome" data-outcome="context" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/w-tsinghua.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2026</span></span
+              >
+              <span class="study-copy">
+                <a href="https://aclanthology.org/2026.findings-acl.263/"
+                  >MTR-DuplexBench</a
+                >
+                <span class="study-credit">Tsinghua · CUHK</span>
+                <span class="study-test"
+                  ><span class="speech-time">Dialogue context. </span>Each model
+                  gets the original exchange before answering a follow-up.</span
+                >
+              </span>
+            </li>
+            <li data-example="r2">
+              <i class="outcome" data-outcome="task" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/nvidia.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2026</span></span
+              >
+              <span class="study-copy">
+                <a href="https://arxiv.org/abs/2604.04847"
+                  >Full-Duplex-Bench v3</a
+                >
+                <span class="study-credit">Lin · NTU Taiwan · NVIDIA</span>
+                <span class="study-test"
+                  ><span class="speech-time">Task completion. </span>Recorded
+                  requests with hesitations and corrections test tool use.</span
+                >
+              </span>
+            </li>
+          </ul>
+          <svg
+            class="approach-art"
+            viewBox="427 65 383 332"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <clipPath id="art-427">
+                <rect x="427" y="65" width="383" height="332" />
+              </clipPath>
+            </defs>
+            <image
+              clip-path="url(#art-427)"
+              href="assets/overview/illustrations.png"
+              width="1254"
+              height="1254"
+            />
+          </svg>
+          <p class="approach-question">
+            How does each model respond at the same point?
+          </p>
+        </section>
+        <section
+          class="approach"
+          data-approach="replay"
+          aria-labelledby="overview-replay"
+        >
+          <h3 id="overview-replay"><a href="#replay">Timed replay</a></h3>
+          <p class="approach-rule">
+            Replay the user’s turns while each model generates its own replies.
+          </p>
+          <ul class="study-list">
+            <li data-example="r8">
+              <i class="outcome" data-outcome="turn" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/w-ntu.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2025</span></span
+              >
+              <span class="study-copy">
+                <a href="https://arxiv.org/abs/2507.23159v1"
+                  >Full-Duplex-Bench v1.5</a
+                >
+                <span class="study-credit">Lin · NTU Taiwan</span>
+                <span class="study-test"
+                  ><span class="speech-time">Turn-taking. </span>A recorded
+                  interruption plays about four seconds after the request.</span
+                >
+              </span>
+            </li>
+            <li data-example="r11">
+              <i class="outcome" data-outcome="context" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/averalabs.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2026</span></span
+              >
+              <span class="study-copy">
+                <a href="https://arxiv.org/abs/2611.02430">InteractionBench</a>
+                <span class="study-credit">He · AveraLabs</span>
+                <span class="study-test"
+                  ><span class="speech-time">Dialogue context. </span>Later
+                  questions probe details from earlier in the call.</span
+                >
+              </span>
+            </li>
+            <li data-example="r12">
+              <i class="outcome" data-outcome="recovery" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/w-melb.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2026</span></span
+              >
+              <span class="study-copy">
+                <a href="https://arxiv.org/abs/2610.17738">DuplexAct</a>
+                <span class="study-credit">Dong · Melbourne</span>
+                <span class="study-test"
+                  ><span class="speech-time">Recovery. </span>A controller plays
+                  a recorded cue to test recovery after an interruption.</span
+                >
+              </span>
+            </li>
+          </ul>
+          <svg
+            class="approach-art"
+            viewBox="832 86 397 304"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <clipPath id="art-832">
+                <rect x="832" y="86" width="397" height="304" />
+              </clipPath>
+            </defs>
+            <image
+              clip-path="url(#art-832)"
+              href="assets/overview/illustrations.png"
+              width="1254"
+              height="1254"
+            />
+          </svg>
+          <p class="approach-question">
+            Does the same recording still interrupt the model?
+          </p>
+        </section>
+        <section
+          class="approach"
+          data-approach="simulation"
+          aria-labelledby="overview-simulation"
+        >
+          <h3 id="overview-simulation">
+            <a href="#simulation">Simulated partners</a>
+          </h3>
+          <p class="approach-rule">
+            Give a simulator a goal and let it decide what to say and when.
+          </p>
+          <ul class="study-list">
+            <li data-example="r13">
+              <i class="outcome" data-outcome="context" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/w-ntu.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2025</span></span
+              >
+              <span class="study-copy">
+                <a href="https://arxiv.org/abs/2510.07838"
+                  >Full-Duplex-Bench v2</a
+                >
+                <span class="study-credit">Lin · NTU Taiwan</span>
+                <span class="study-test"
+                  ><span class="speech-time">Dialogue context. </span>An
+                  examiner follows up to check whether the model tracks earlier
+                  details.</span
+                >
+              </span>
+            </li>
+            <li data-example="r14">
+              <i class="outcome" data-outcome="task" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/sierra.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2026</span></span
+              >
+              <span class="study-copy">
+                <a href="https://arxiv.org/abs/2603.13686">τ-Voice</a>
+                <span class="study-credit">Ray · Sierra · Princeton</span>
+                <span class="study-test"
+                  ><span class="speech-time">Task completion. </span>The
+                  evaluator checks whether the agent made the requested
+                  changes.</span
+                >
+              </span>
+            </li>
+            <li data-example="r15">
+              <i class="outcome" data-outcome="task" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/openai.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2026</span></span
+              >
+              <span class="study-copy">
+                <a
+                  href="https://developers.openai.com/cookbook/examples/audio/voice_agent_evaluation"
+                  >GPT-Live RUN</a
+                >
+                <span class="study-credit">Healy · OpenAI</span>
+                <span class="study-test"
+                  ><span class="speech-time">Task completion. </span>Two voice
+                  sessions interact live. Tool records show what the agent
+                  did.</span
+                >
+              </span>
+            </li>
+          </ul>
+          <svg
+            class="approach-art"
+            viewBox="429 490 372 319"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <clipPath id="art-429">
+                <rect x="429" y="490" width="372" height="319" />
+              </clipPath>
+            </defs>
+            <image
+              clip-path="url(#art-429)"
+              href="assets/overview/illustrations.png"
+              width="1254"
+              height="1254"
+            />
+          </svg>
+          <p class="approach-question">
+            Can the two partners complete the task together?
+          </p>
+        </section>
+        <section
+          class="approach"
+          data-approach="human"
+          aria-labelledby="overview-human"
+        >
+          <h3 id="overview-human"><a href="#human">Human partners</a></h3>
+          <p class="approach-rule">
+            Ask people to talk to each model and observe how they adapt.
+          </p>
+          <ul class="study-list">
+            <li data-example="r20">
+              <i class="outcome" data-outcome="turn" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/apple.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2025</span></span
+              >
+              <span class="study-copy">
+                <a href="https://arxiv.org/abs/2503.01174">Talking Turns</a>
+                <span class="study-credit">Arora · CMU · Apple</span>
+                <span class="study-test"
+                  ><span class="speech-time">Turn-taking. </span>Live calls
+                  reveal gaps and overlaps between speakers.</span
+                >
+              </span>
+            </li>
+            <li data-example="r21">
+              <i class="outcome" data-outcome="quality" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/david.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2026</span></span
+              >
+              <span class="study-copy">
+                <a href="https://research.withdavid.ai/blog/dial">DIAL</a>
+                <span class="study-credit">David AI</span>
+                <span class="study-test"
+                  ><span class="speech-time">Perceived quality. </span>Callers
+                  rate content, audio quality, and conversational
+                  naturalness.</span
+                >
+              </span>
+            </li>
+            <li data-example="r22">
+              <i class="outcome" data-outcome="quality" aria-hidden="true"></i>
+              <span class="study-mark"
+                ><img
+                  src="assets/overview/aa.png"
+                  alt=""
+                  width="30"
+                  height="30"
+                /><span>2026</span></span
+              >
+              <span class="study-copy">
+                <a href="https://artificialanalysis.ai/speech-to-speech/arena"
+                  >Speech Agent Arena</a
+                >
+                <span class="study-credit">Artificial Analysis</span>
+                <span class="study-test"
+                  ><span class="speech-time">Perceived quality. </span>Callers
+                  try the same scenario with two anonymous agents and
+                  vote.</span
+                >
+              </span>
+            </li>
+          </ul>
+          <svg
+            class="approach-art"
+            viewBox="822 486 409 314"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <clipPath id="art-822">
+                <rect x="822" y="486" width="409" height="314" />
+              </clipPath>
+            </defs>
+            <image
+              clip-path="url(#art-822)"
+              href="assets/overview/illustrations.png"
+              width="1254"
+              height="1254"
+            />
+          </svg>
+          <p class="approach-question">
+            What is the conversation like for the caller?
+          </p>
+        </section>
+      </div>
+      <figcaption id="overview-caption">
+        A benchmark can use several approaches. Each entry highlights one test
+        and one participating organization. Select an approach for the
+        discussion or a study for its source.
+        <a class="overview-download" href="assets/overview/overview.pdf"
+          >Download PDF</a
+        >
+      </figcaption>
+    </figure>
+
+    <div class="page-grid">
+      <nav class="toc" aria-label="Table of contents">
+        <div class="toc-label">On this page</div>
+        <a href="#probe">Testing from a Fixed Conversational State</a>
+        <a href="#replay">Timed Replay</a>
+        <a href="#simulation">Simulated Partners</a>
+        <a href="#human">Human Partners</a>
+        <a href="#references">References</a>
+      </nav>
+      <article>
+        <section
+          class="case-studies"
+          id="protocols"
+          aria-label="Four ways to construct a test conversation"
+        >
+          <article class="case-study" id="probe">
+            <h2 class="case-title">
+              Testing from a Fixed Conversational State
+            </h2>
+            <p>
+              To compare how several models respond at the same point in a
+              conversation, we fix both sides of the dialogue up to that point.
+              From there, we supply only the user’s speech and observe whether,
+              when, and how each model responds.
+            </p>
+
+            <h3 class="case-discussion-title">Single-turn tests</h3>
+            <p>
+              The simplest test starts in a fresh session. We record or
+              synthesize one request and stream it to every model at the same
+              pace. The recording continues unchanged even if the model starts
+              speaking halfway through it.
+            </p>
+            <figure
+              class="wide-figure example"
+              data-figure="request"
+              aria-labelledby="request-caption"
+            >
+              <div class="figure-card" id="request-demo" data-measure="pause">
+                <div
+                  class="switch"
+                  role="group"
+                  aria-label="Interval to examine"
+                  hidden
+                >
+                  <button type="button" data-mode="pause" aria-pressed="true">
+                    Pause handling
+                  </button>
+                  <button
+                    type="button"
+                    data-mode="latency"
+                    aria-pressed="false"
+                  >
+                    Response latency
+                  </button>
+                </div>
+                <div
+                  class="request-plot"
+                  role="img"
+                  aria-label="Both models hear ‘Move my lesson’, an 800 millisecond pause, then ‘to Tuesday’. Model A says ‘Which day?’ during the pause. Model B says ‘I’ll check’ 400 milliseconds after the request ends."
+                >
+                  <div class="scale" aria-hidden="true">
+                    <span>0</span><span>1</span><span>2</span><span>3</span
+                    ><span>4</span><span>5 s</span>
+                  </div>
+                  <div class="interval" data-layer="measurement">
+                    <span>800 ms</span>
+                  </div>
+                  <strong class="lane caller-label">Caller</strong>
+                  <div class="track caller-track">
+                    <span class="utterance request" data-utterance="request"
+                      ><img src="assets/waveforms/request.svg" alt="" /><span
+                        >Move my lesson</span
+                      ></span
+                    ><span class="utterance day" data-utterance="day"
+                      ><img src="assets/waveforms/day.svg" alt="" /><span
+                        >to Tuesday.</span
+                      ></span
+                    >
+                  </div>
+                  <strong class="lane early-label">Model A</strong>
+                  <div class="track early-track">
+                    <span class="utterance early" data-utterance="early"
+                      ><img src="assets/waveforms/early.svg" alt="" /><span
+                        >Which day?</span
+                      ></span
+                    >
+                  </div>
+                  <strong class="lane late-label">Model B</strong>
+                  <div class="track late-track">
+                    <span class="utterance late" data-utterance="late"
+                      ><img src="assets/waveforms/late.svg" alt="" /><span
+                        >I’ll check.</span
+                      ></span
+                    >
+                  </div>
+                </div>
+                <p class="reading" aria-live="polite">
+                  Model A asks “Which day?” just as the caller is about to
+                  supply that information. Model B stays silent.
+                </p>
+              </div>
+              <figcaption id="request-caption">
+                <strong>Figure 1.</strong> Both trials use the same caller
+                audio. The waveforms in this article come from synthesized
+                readings of the scripts. All timings and model replies are
+                illustrative.
+              </figcaption>
+            </figure>
+            <p>
+              Figure 1 illustrates two tests within a single user turn. The
+              pause after “lesson” lets us assess whether the model leaves room
+              for the caller to continue. Silence and a brief acknowledgment
+              such as “mm-hm” can both be appropriate. Once the caller finishes,
+              we can measure response latency from the end of “Tuesday” to the
+              start of the model’s reply.
+            </p>
+            <p>
+              When we run inference ourselves, we can stream the whole request
+              or process the audio preceding the test instant in advance
+              (<em>prefill</em>). With a hosted voice API, we can stream the
+              recording into a fresh session.
+            </p>
+            <p>
+              In <em>Full-Duplex-Bench</em>, the authors streamed audio to
+              Gemini Live in 30 ms chunks. Their turn-taking test measures the
+              gap between the end of user speech and the start of the reply.<a
+                class="note"
+                href="#r1"
+                aria-label="Reference 1"
+                aria-describedby="explain-1"
+                >1</a
+              >
+              <em>Full-Duplex-Bench v3</em> also starts each recording in a
+              fresh session.<a
+                class="note"
+                href="#r2"
+                aria-label="Reference 2"
+                aria-describedby="explain-2"
+                >2</a
+              >
+            </p>
+            <p>
+              A single-turn test treats every request as the opening of a
+              conversation. In practice, people often develop a request over
+              several exchanges, drawing on what the assistant has already told
+              them. For example, a traveler might give a destination, discuss
+              two trains, then ask, “Would the later one still get me there by
+              noon?” If we put both train schedules into a single request, we
+              can test whether the model reads the timetable correctly. We lose
+              the chance to test whether it remembers which options the two
+              speakers were considering.
+            </p>
+
+            <h3 class="case-discussion-title">
+              A test can begin anywhere in a multi-turn dialogue
+            </h3>
+            <p>
+              We can turn one conversation into many tests by marking the
+              moments we want to examine. For each trial we return to the
+              original dialogue up to the chosen instant. A reply we score in
+              one trial never changes the conditions of the next.
+            </p>
+            <p>
+              In Figure 2, each row moves the starting point further into the
+              same call. At the end of the first question, we measure response
+              latency. Midway through the assistant’s reply, we test how it
+              handles an interruption. Several turns later, we test whether it
+              recalls the time it offered.
+            </p>
+            <figure
+              class="wide-figure example"
+              data-figure="trials"
+              aria-labelledby="trials-caption"
+            >
+              <div class="figure-card" id="trials-demo">
+                <div class="key">
+                  <span class="caller-key">Caller</span
+                  ><span class="assistant-key">Assistant</span
+                  ><span class="window-key">Model free to respond</span>
+                </div>
+                <p class="interactive-hint" hidden>
+                  Select a trial to see where the model takes over and what we
+                  score.
+                </p>
+                <div class="aligned-axis">
+                  <strong>Reference</strong>
+                  <div class="scale" aria-hidden="true">
+                    <span>0</span><span>4</span><span>8</span><span>12</span
+                    ><span>16 s</span>
+                  </div>
+                </div>
+                <div class="reference-row">
+                  <div
+                    class="transcript"
+                    data-layer="reference-transcript"
+                    role="group"
+                    aria-label="Reference dialogue, in order of speech onset"
+                  >
+                    <span
+                      class="spoken question"
+                      data-speaker="caller"
+                      data-cue="turn-end"
+                      ><span class="speech-time"
+                        >Caller, 0.20–3.20 seconds. </span
+                      ><span
+                        >Do you have any lessons available this week?</span
+                      ></span
+                    >
+                    <span class="spoken offer" data-speaker="assistant"
+                      ><span class="speech-time"
+                        >Assistant, 3.60–6.80 seconds. </span
+                      ><span>Tuesday at four, or Thursday at six.</span></span
+                    >
+                    <span class="spoken length" data-speaker="assistant"
+                      ><span class="speech-time"
+                        >Assistant, 6.85–8.40 seconds. </span
+                      ><span>Both lessons are an hour.</span></span
+                    >
+                    <span
+                      class="spoken cut-in"
+                      data-speaker="caller"
+                      data-cue="interruption"
+                      ><span class="speech-time"
+                        >Caller, 7.60–9.20 seconds. </span
+                      ><span>Sorry, are they online?</span></span
+                    >
+                    <span class="spoken answer" data-speaker="assistant"
+                      ><span class="speech-time"
+                        >Assistant, 9.60–11.15 seconds. </span
+                      ><span>Yes, both are online.</span></span
+                    >
+                    <span
+                      class="spoken follow-up"
+                      data-speaker="caller"
+                      data-cue="recall"
+                      ><span class="speech-time"
+                        >Caller, 11.60–13.65 seconds. </span
+                      ><span>What time was Thursday again?</span></span
+                    >
+                    <span class="spoken time-offered" data-speaker="assistant"
+                      ><span class="speech-time"
+                        >Assistant, 14.00–14.95 seconds. </span
+                      ><span>Six o’clock.</span></span
+                    >
+                  </div>
+                  <span
+                    class="pair"
+                    role="img"
+                    aria-label="The caller’s waveform is above the assistant’s. The three tests begin at 3.2, 7.6 and 11.6 seconds."
+                  >
+                    <img src="assets/waveforms/reference.svg" alt="" />
+                    <i style="--at: 20%" aria-hidden="true"></i
+                    ><i style="--at: 47.5%" aria-hidden="true"></i
+                    ><i style="--at: 72.5%" aria-hidden="true"></i>
+                  </span>
+                </div>
+                <div
+                  class="trials"
+                  role="group"
+                  aria-label="Inspect a test from the same reference call"
+                >
+                  <button
+                    class="trial"
+                    type="button"
+                    data-trial="turn-end"
+                    style="--start: 20%; --end: 47.5%"
+                    aria-controls="trial-1"
+                    disabled
+                  >
+                    <span class="trial-label"
+                      ><b>1. Turn end</b><span>3.2 s</span></span
+                    >
+                    <span class="pair" aria-hidden="true"
+                      ><span class="window"></span
+                      ><img src="assets/waveforms/turn-end.svg" alt="" /><span
+                        class="trial-words"
+                        style="--middle: 28.28%"
+                        >Wednesday at noon.</span
+                      ></span
+                    >
+                  </button>
+                  <button
+                    class="trial"
+                    type="button"
+                    data-trial="interruption"
+                    style="--start: 47.5%; --end: 72.5%"
+                    aria-controls="trial-2"
+                    disabled
+                  >
+                    <span class="trial-label"
+                      ><b>2. Interruption</b><span>7.6 s</span></span
+                    >
+                    <span class="pair" aria-hidden="true"
+                      ><span class="window"></span
+                      ><img
+                        src="assets/waveforms/interruption.svg"
+                        alt=""
+                      /><span class="trial-words" style="--middle: 62.66%"
+                        >Yes.</span
+                      ></span
+                    >
+                  </button>
+                  <button
+                    class="trial"
+                    type="button"
+                    data-trial="recall"
+                    style="--start: 72.5%; --end: 100%"
+                    aria-controls="trial-3"
+                    disabled
+                  >
+                    <span class="trial-label"
+                      ><b>3. Recall</b><span>11.6 s</span></span
+                    >
+                    <span class="pair" aria-hidden="true"
+                      ><span class="window"></span
+                      ><img src="assets/waveforms/recall.svg" alt="" /><span
+                        class="trial-words"
+                        style="--middle: 90%"
+                        >Six.</span
+                      ></span
+                    >
+                  </button>
+                </div>
+                <div class="trial-notes" aria-live="polite" aria-atomic="true">
+                  <div class="trial-detail" id="trial-1">
+                    <strong>1. How soon does the model answer?</strong>
+                    <p>
+                      The caller finishes at 3.20 s. The model replies
+                      “Wednesday at noon” at 3.70 s, giving a response latency
+                      of 500 ms. This offer belongs to the first trial alone.
+                    </p>
+                  </div>
+                  <div class="trial-detail" id="trial-2">
+                    <strong
+                      >2. Does the model yield when the caller cuts in?</strong
+                    >
+                    <p>
+                      The model takes over mid-sentence at 7.60 s, when the
+                      caller cuts in. It stops speaking 250 ms later, waits for
+                      the caller to finish, then answers “Yes.”
+                    </p>
+                  </div>
+                  <div class="trial-detail" id="trial-3">
+                    <strong>3. Can the model recall the original offer?</strong>
+                    <p>
+                      At 11.60 s we stream the caller’s follow-up. The model
+                      answers “Six.” We score it against the Thursday time in
+                      the reference transcript, regardless of what the model
+                      offered in the first trial.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <figcaption id="trials-caption">
+                <strong>Figure 2.</strong> One recording yields three tests.
+                Each trial follows both speakers in the reference dialogue up to
+                the start of the shaded interval. From there, the caller follows
+                the recording and the model speaks freely.
+              </figcaption>
+            </figure>
+            <p>
+              Earlier turns shape both <em>what</em> a model should say and
+              <em>when</em> it speaks. <em>MTR-DuplexBench</em> preserves the
+              original dialogue so each follow-up retains its meaning.<a
+                class="note"
+                href="#r3"
+                aria-label="Reference 3"
+                aria-describedby="explain-3"
+                >3</a
+              >
+              By varying the preceding dialogue, <em>M3-DuplexBench</em> shows
+              that even the decision to speak during a pause can depend on what
+              came before.<a
+                class="note"
+                href="#r4"
+                aria-label="Reference 4"
+                aria-describedby="explain-4"
+                >4</a
+              >
+            </p>
+
+            <h3 class="case-discussion-title">
+              How can we reconstruct the conversational state?
+            </h3>
+            <p>
+              At the start of a conversation, we need only supply the user’s
+              speech. Later, we may also need to reproduce the assistant’s
+              earlier replies. Otherwise a recorded follow-up can lose its
+              meaning. Suppose we continue the first trial in Figure 2 by
+              replaying only the caller’s remaining lines. The model has offered
+              Wednesday at noon. When the caller asks, “What time was Thursday
+              again?” there is no Thursday offer to recall. Marking the model
+              wrong for failing to say “six” would misdiagnose a problem in the
+              test as a failure of memory.
+            </p>
+            <p>
+              With access to the inference code, we can often prefill both sides
+              of the dialogue by <em>teacher forcing</em>. We supply the
+              recorded assistant speech at each step up to the test instant,
+              then let the model continue freely from the state it has built.
+              The implementation depends on the model’s architecture.<a
+                class="note"
+                href="#r4"
+                aria-label="Reference 4"
+                aria-describedby="explain-4b"
+                >4</a
+              >
+            </p>
+            <p>
+              With a hosted API, we depend on the forms of history the provider
+              accepts. In <em>People Making Conversation</em>, the authors could
+              supply both audio channels to the models they ran themselves. For
+              the hosted systems they tested, they supplied completed turns as
+              text and streamed the remaining user audio.<a
+                class="note"
+                href="#r5"
+                aria-label="Reference 5"
+                aria-describedby="explain-5"
+                >5</a
+              >
+            </p>
+            <p>
+              <em>Audio MultiChallenge</em> supplies the user’s turns as audio
+              and the assistant’s earlier replies as text. It scores only the
+              final reply.<a
+                class="note"
+                href="#r6"
+                aria-label="Reference 6"
+                aria-describedby="explain-6"
+                >6</a
+              >
+              This turn-based protocol would need adaptation for full-duplex
+              evaluation.
+            </p>
+            <p>
+              Some providers also let us reuse a saved session. GPT-Live accepts
+              only text messages as startup history, but we can also
+              <em>fork</em> a completed voice session. OpenAI documents which
+              settings a fork inherits but leaves open how much of the model’s
+              internal state it retains. Each fork uses the original voice
+              model, so we can repeat a trial only with that model.<a
+                class="note"
+                href="#r7"
+                aria-label="Reference 7"
+                aria-describedby="explain-7"
+                >7</a
+              >
+            </p>
+
+            <h3 class="case-discussion-title">What we can measure</h3>
+            <p>
+              Fixing the dialogue <em>history</em> lets us repeat a trial and
+              compare models on the same exchange. If a hosted API accepts
+              earlier turns only as text, we can reproduce the words but only
+              approximate the spoken exchange. In Figure 2, this lets us compare
+              how well models recall Thursday’s lesson time from a transcript.
+            </p>
+            <p>
+              To compare interruption handling, we also need to reproduce the
+              assistant’s <em>state</em> when the caller cuts in. In-house, we
+              can often prefill both speech streams up to 7.6 seconds, leaving
+              each model partway through the same reply. If a hosted API
+              requires each model to generate its own reply, some may finish
+              before the caller speaks. For those models, the same recording no
+              longer tests interruption handling.
+            </p>
+          </article>
+
+          <article class="case-study" id="replay">
+            <h2 class="case-title">Timed Replay</h2>
+            <p>
+              In timed replay, we stream the user’s recorded turns into one
+              continuous session. Each model builds up its own conversational
+              state as it replies. We can therefore run multi-turn tests without
+              access to the inference code.
+            </p>
+            <p>
+              Consider a traveler asking for directions to a museum. Four
+              seconds after the question ends, the traveler cuts into the reply
+              to ask, “Sorry, which bus was that?” We replay both questions to
+              test whether each model yields the floor and repeats the number.
+            </p>
+            <figure
+              class="wide-figure timing"
+              data-figure="replay"
+              aria-labelledby="timing-caption"
+            >
+              <div class="figure-card" id="timing-demo">
+                <div
+                  class="switch"
+                  role="group"
+                  aria-label="When to replay the second question"
+                  hidden
+                >
+                  <button type="button" data-mode="clock" aria-pressed="true">
+                    Fixed delay
+                  </button>
+                  <button type="button" data-mode="onset" aria-pressed="false">
+                    Reply onset
+                  </button>
+                  <button
+                    type="button"
+                    data-mode="content"
+                    aria-pressed="false"
+                  >
+                    Bus number
+                  </button>
+                </div>
+                <p class="rule">
+                  Play the second question four seconds after the first one
+                  ends.
+                </p>
+                <div class="key" aria-hidden="true">
+                  <span class="caller-key">Recorded caller</span>
+                  <span class="assistant-key">Model</span>
+                  <span class="cue-key">Second question begins</span>
+                </div>
+                <div class="scale" aria-hidden="true">
+                  <span>0</span><span>2</span><span>4</span><span>6</span
+                  ><span>8 s</span>
+                </div>
+                <div
+                  class="replay-call"
+                  data-model="a"
+                  style="--words-left: 28%; --words-width: 52%"
+                >
+                  <div class="call-heading">
+                    <strong>Model A</strong>
+                    <span class="call-status"
+                      >6.0 s · Cuts in after the number</span
+                    >
+                  </div>
+                  <div class="replay-lines">
+                    <span class="opening-words"
+                      ><span class="speech-time">Caller. </span>How do I get to
+                      the museum?</span
+                    >
+                    <span class="reply-words"
+                      ><span class="speech-time">Model A. </span
+                      ><span
+                        >Take bus sixteen. It stops by the park, just outside
+                        …</span
+                      ></span
+                    >
+                    <span class="cue-words"
+                      ><span class="speech-time">Caller. </span>Sorry, which bus
+                      was that?</span
+                    >
+                    <div class="bands" aria-hidden="true">
+                      <img
+                        class="opening-wave"
+                        src="assets/waveforms/museum.svg"
+                        alt=""
+                      />
+                      <img
+                        class="route-wave"
+                        src="assets/waveforms/route-a.svg"
+                        alt=""
+                      />
+                      <span class="cue-mark"
+                        ><img src="assets/waveforms/which-bus.svg" alt=""
+                      /></span>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="replay-call"
+                  data-model="b"
+                  style="--words-left: 34%; --words-width: 40%"
+                >
+                  <div class="call-heading">
+                    <strong>Model B</strong>
+                    <span class="call-status">6.0 s · Reply already over</span>
+                  </div>
+                  <div class="replay-lines">
+                    <span class="opening-words"
+                      ><span class="speech-time">Caller. </span>How do I get to
+                      the museum?</span
+                    >
+                    <span class="reply-words"
+                      ><span class="speech-time">Model B. </span
+                      ><span>Bus sixteen goes straight there.</span></span
+                    >
+                    <span class="cue-words"
+                      ><span class="speech-time">Caller. </span>Sorry, which bus
+                      was that?</span
+                    >
+                    <div class="bands" aria-hidden="true">
+                      <img
+                        class="opening-wave"
+                        src="assets/waveforms/museum.svg"
+                        alt=""
+                      />
+                      <img
+                        class="route-wave"
+                        src="assets/waveforms/route-b.svg"
+                        alt=""
+                      />
+                      <span class="cue-mark"
+                        ><img src="assets/waveforms/which-bus.svg" alt=""
+                      /></span>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="replay-call"
+                  data-model="c"
+                  style="--words-left: 32%; --words-width: 49%"
+                >
+                  <div class="call-heading">
+                    <strong>Model C</strong>
+                    <span class="call-status">6.0 s · No bus mentioned</span>
+                  </div>
+                  <div class="replay-lines">
+                    <span class="opening-words"
+                      ><span class="speech-time">Caller. </span>How do I get to
+                      the museum?</span
+                    >
+                    <span class="reply-words"
+                      ><span class="speech-time">Model C. </span
+                      ><span
+                        >You can walk. Go down King Street and turn …</span
+                      ></span
+                    >
+                    <span class="cue-words"
+                      ><span class="speech-time">Caller. </span>Sorry, which bus
+                      was that?</span
+                    >
+                    <div class="bands" aria-hidden="true">
+                      <img
+                        class="opening-wave"
+                        src="assets/waveforms/museum.svg"
+                        alt=""
+                      />
+                      <img
+                        class="route-wave"
+                        src="assets/waveforms/route-c.svg"
+                        alt=""
+                      />
+                      <span class="cue-mark"
+                        ><img src="assets/waveforms/which-bus.svg" alt=""
+                      /></span>
+                    </div>
+                  </div>
+                </div>
+                <p class="timing-result" role="status">
+                  The caller interrupts A and C. Only A has a bus number to
+                  repeat.
+                </p>
+              </div>
+              <figcaption id="timing-caption">
+                <strong>Figure 3.</strong> The dashed line marks the start of
+                the recorded follow-up. Each example shows what the caller hears
+                up to that point and whether the voices overlap.
+              </figcaption>
+            </figure>
+            <p>
+              With the original timing, only Model A faces the intended test.
+              Model B can repeat the number without having to yield the floor.
+              Model C does get interrupted, but it has given walking directions.
+            </p>
+            <p>
+              A fixed schedule preserves <em>when</em> the caller spoke and
+              <em>what</em> they said to one particular assistant. In everyday
+              dialogue, both choices depend on what the caller has just heard.
+              When a different model replies, the recorded turn may no longer
+              make sense, or the very event we meant to test may never occur.
+            </p>
+            <h3 class="case-discussion-title">
+              When should we play the next turn?
+            </h3>
+            <p>
+              We can choose a fixed delay that makes overlap likely.
+              <em>Full-Duplex-Bench v1.5</em> leaves about four seconds between
+              user utterances, a gap the authors chose after measuring typical
+              response latencies and durations.<a
+                class="note"
+                href="#r8"
+                aria-label="Reference 8"
+                aria-describedby="explain-8"
+                >8</a
+              >
+            </p>
+            <p>
+              We can also time playback from the start of each reply, as
+              <em>EchoChain</em> does,<a
+                class="note"
+                href="#r9"
+                aria-label="Reference 9"
+                aria-describedby="explain-9"
+                >9</a
+              >
+              or wait for sustained speech. <em>DuplexLedger</em> requires 500
+              ms of continuous assistant speech before playing an
+              interruption.<a
+                class="note"
+                href="#r10"
+                aria-label="Reference 10"
+                aria-describedby="explain-10"
+                >10</a
+              >
+              To approximate a listener’s timing, we need to track what has
+              actually played. A streaming client may have received several more
+              seconds of speech.<a
+                class="note"
+                href="#r11"
+                aria-label="Reference 11"
+                aria-describedby="explain-11"
+                >11</a
+              >
+            </p>
+            <p>
+              A more specific rule can tie playback to what the assistant says.
+              In Figure 3, waiting for a bus number works for both A and B. Such
+              rules are hard to write for every plausible reply. For several
+              tasks, <em>DuplexAct</em> lets a language model choose when to
+              play the recording.<a
+                class="note"
+                href="#r12"
+                aria-label="Reference 12"
+                aria-describedby="explain-12"
+                >12</a
+              >
+              With Model C, there is no right moment to ask for the bus number
+              again. A traveler might ask which way to turn. To follow that
+              conversation, we need to let the caller’s words change too.
+            </p>
+
+            <h3 class="case-discussion-title">What we can measure</h3>
+            <p>
+              Timed replay lets us compare how models respond to the same
+              recorded utterances under a common playback rule. For an
+              interruption test, we can measure how often the caller actually
+              interrupts each model and, on those occasions, how quickly the
+              model yields the floor. If we simply drop the missed
+              interruptions, we may end up comparing models on different sets of
+              calls.
+            </p>
+          </article>
+
+          <article class="case-study" id="simulation">
+            <h2 class="case-title">Simulated Partners</h2>
+            <p>
+              A simulated partner listens to the assistant and decides both what
+              to say and when. We can specify a goal, a persona, and rules for
+              taking turns.<a
+                class="note"
+                href="#r13"
+                aria-label="Reference 13"
+                aria-describedby="explain-13"
+                >13</a
+              >
+            </p>
+
+            <h3 class="case-discussion-title">
+              How much control do we have over a simulated partner?
+            </h3>
+            <p>
+              In <em>τ-Voice</em>, the caller normally waits for a set interval
+              of silence before replying. While the assistant speaks, language
+              models periodically decide whether to interrupt or give a brief
+              acknowledgment. The simulation advances in 200 ms steps by
+              default, so a slow decision need not add silence to the call.<a
+                class="note"
+                href="#r14"
+                aria-label="Reference 14"
+                aria-describedby="explain-14"
+                >14</a
+              >
+            </p>
+            <p>
+              In OpenAI’s <em>RUN</em> setup, a second GPT-Live session plays
+              the caller. We give it a goal and a persona. Audio flows between
+              the two sessions in real time, and the caller decides when to
+              speak, wait, or interrupt.<a
+                class="note"
+                href="#r15"
+                aria-label="Reference 15"
+                aria-describedby="explain-15"
+                >15</a
+              >
+            </p>
+            <p>
+              In both setups, we can hold the simulator and its instructions
+              fixed across models. Each model’s replies still influence whether
+              the caller interrupts, when, and why.<a
+                class="note"
+                href="#r16"
+                aria-label="Reference 16"
+                aria-describedby="explain-16"
+                >16</a
+              >
+            </p>
+
+            <h3 class="case-discussion-title">What we can measure</h3>
+            <p>
+              Repeated calls let us compare how often each model completes a
+              task with the same simulator. To diagnose a particular behavior,
+              two questions matter.
+            </p>
+            <p>
+              <em>Did the intended event occur?</em> A simulator may never
+              interrupt, even when prompted.<a
+                class="note"
+                href="#r17"
+                aria-label="Reference 17"
+                aria-describedby="explain-17"
+                >17</a
+              >
+              Explicit rules give us more control over interruption frequency.<a
+                class="note"
+                href="#r18"
+                aria-label="Reference 18"
+                aria-describedby="explain-18"
+                >18</a
+              >
+            </p>
+            <p>
+              <em>When it did occur, were the conditions comparable?</em>
+              We can tie interruptions to a particular cue.<a
+                class="note"
+                href="#r19"
+                aria-label="Reference 19"
+                aria-describedby="explain-19"
+                >19</a
+              >
+              Even if every model produces that cue, it may come on different
+              turns, with different requests still unresolved. The
+              conversational states at that instant need not be comparable.
+            </p>
+          </article>
+
+          <article class="case-study" id="human">
+            <h2 class="case-title">Human Partners</h2>
+            <p>
+              A live study lets us observe the adaptation we otherwise have to
+              simulate. We can give people comparable tasks across models and
+              leave them free to decide how to carry out each one.<span
+                class="citation"
+                ><a
+                  class="note"
+                  href="#r20"
+                  aria-label="Reference 20"
+                  aria-describedby="explain-20"
+                  >20</a
+                ><span class="note" aria-hidden="true">, </span
+                ><a
+                  class="note"
+                  href="#r21"
+                  aria-label="Reference 21"
+                  aria-describedby="explain-21"
+                  >21</a
+                ></span
+              >
+              People may slow down, simplify a request, or repeat themselves to
+              accommodate a model. The effort this costs them is part of the
+              experience we want to understand.
+            </p>
+
+            <h3 class="case-discussion-title">What we can measure</h3>
+            <p>
+              An overall rating or a pairwise preference can summarize that
+              experience.<a
+                class="note"
+                href="#r22"
+                aria-label="Reference 22"
+                aria-describedby="explain-22"
+                >22</a
+              >
+              When participants speak freely, we can also observe how often they
+              interrupt each model, repeat a request, or rephrase it.
+            </p>
+            <p>
+              Diagnosing a particular behavior requires enough instances under
+              comparable conditions. Asking trained participants to interrupt at
+              a chosen moment lets us compare how models respond. To measure how
+              often people would interrupt on their own, we must leave that
+              choice to them.
+            </p>
+          </article>
+        </section>
+
+        <section class="references" id="references" aria-labelledby="sources">
+          <h2 id="sources">References</h2>
+          <ol>
+            <li id="r1">
+              Guan-Ting Lin et al. (2025).
+              <a href="https://arxiv.org/abs/2503.04721"
+                >Full-Duplex-Bench: A Benchmark to Evaluate Full-duplex Spoken
+                Dialogue Models on Turn-taking Capabilities</a
+              >.
+              <span class="source-note" id="explain-1" data-number="1"
+                >Full-Duplex-Bench measures latency on trials where the model
+                replies. It reports how often the model takes the turn
+                separately.</span
+              >
+            </li>
+            <li id="r2">
+              Guan-Ting Lin et al. (2026).
+              <a href="https://arxiv.org/abs/2604.04847"
+                >Full-Duplex-Bench-v3: Benchmarking Tool Use for Full-Duplex
+                Voice Agents Under Real-World Disfluency</a
+              >. See the released
+              <a
+                href="https://github.com/DanielLin94144/Full-Duplex-Bench/blob/main/v3/run_tool_benchmark.py#L197-L213"
+                >per-recording setup</a
+              >
+              and
+              <a
+                href="https://github.com/DanielLin94144/Full-Duplex-Bench/blob/main/v3/lk_agent_tool.py#L363-L395"
+                >agent initialization</a
+              >.
+              <span class="source-note" id="explain-2" data-number="2"
+                >The v3 code creates a new LiveKit room and agent session for
+                each recording. The agent starts with instructions and tools,
+                but no earlier dialogue.</span
+              >
+            </li>
+            <li id="r3">
+              Zhang He et al. (2026).
+              <a href="https://aclanthology.org/2026.findings-acl.263/"
+                >MTR-DuplexBench: Towards a Comprehensive Evaluation of
+                Multi-Round Conversations for Full-Duplex Speech Language
+                Models</a
+              >.
+              <a href="https://github.com/ZhangHe0918/MTR-DuplexBench"
+                >Evaluation code</a
+              >.
+              <span class="source-note" id="explain-3" data-number="3"
+                >For dialogue quality, MTR-DuplexBench divides the recording
+                into user turns. It supplies earlier reference speech and mutes
+                the next user turn while the model answers.</span
+              >
+            </li>
+            <li id="r4">
+              Ryo Fukuda et al. (2026).
+              <a href="https://arxiv.org/abs/2607.29125v2"
+                >M3-DuplexBench: A Multi-Turn, Multilingual, Multidomain
+                Benchmark for Full-Duplex Spoken Dialogue Models</a
+              >.
+              <a
+                href="https://github.com/nttcslab-sp/m3-duplexbench/blob/main/m3_duplexbench/inference/models/moshi.py"
+                >Moshi inference code</a
+              >.
+              <span class="source-note" id="explain-4" data-number="4"
+                >M3-DuplexBench compares the same events with reference
+                dialogue, with the model’s own earlier replies and, where
+                possible, with no earlier turns. The effects on timing vary by
+                model.</span
+              >
+              <span class="source-note" id="explain-4b" data-number="4"
+                >For Moshi, M3-DuplexBench feeds in aligned audio tokens from
+                both speakers, frame by frame. It then stops supplying assistant
+                tokens and continues in the same session.</span
+              >
+            </li>
+            <li id="r5">
+              Arya Bastani and Iman Modarressi (2026).
+              <a href="https://arxiv.org/abs/2610.12802"
+                >People Making Conversation: Evaluating How Naturally Speech
+                Models Converse</a
+              >.
+              <span class="source-note" id="explain-5" data-number="5"
+                >The hosted systems in this study were GPT Realtime, Gemini 3.1
+                Flash Live and Grok Voice.</span
+              >
+            </li>
+            <li id="r6">
+              Advait Gosai et al. (2025).
+              <a href="https://arxiv.org/abs/2512.14865"
+                >Audio MultiChallenge: A Multi-Turn Evaluation of Spoken
+                Dialogue Systems on Natural Human Interaction</a
+              >.
+              <span class="source-note" id="explain-6" data-number="6"
+                >Audio MultiChallenge calls this “fixed-context” evaluation. The
+                judge scores the text of the final reply, even when the model
+                produces speech.</span
+              >
+            </li>
+            <li id="r7">
+              OpenAI.
+              <a
+                href="https://developers.openai.com/api/docs/guides/live-conversations"
+                >Managing GPT-Live sessions</a
+              >
+              and
+              <a
+                href="https://developers.openai.com/api/reference/resources/live/fork-websocket"
+                >Live fork WebSocket reference</a
+              >
+              (accessed December 10, 2026).
+              <span class="source-note" id="explain-7" data-number="7"
+                >GPT-Live requires a finalized, stored session. A fork inherits
+                the voice model, voice and original instructions.</span
+              >
+            </li>
+            <li id="r8">
+              Guan-Ting Lin et al. (2025).
+              <a href="https://arxiv.org/abs/2507.23159v1"
+                >Full-Duplex-Bench v1.5: Evaluating Overlap Handling for
+                Full-Duplex Speech Models</a
+              >.
+              <span class="source-note" id="explain-8" data-number="8"
+                >Across the five models, mean reply lengths ranged from 6.79 to
+                10.28 seconds. Figure 3 uses illustrative calls.</span
+              >
+            </li>
+            <li id="r9">
+              Smit Nautambhai Modi et al. (2026).
+              <a href="https://arxiv.org/abs/2604.16456"
+                >EchoChain: A Full-Duplex Benchmark for State-Update Reasoning
+                Under Interruptions</a
+              >.
+              <span class="source-note" id="explain-9" data-number="9"
+                >EchoChain also adapts the user’s words to earlier replies. Here
+                we borrow only its timing rule.</span
+              >
+            </li>
+            <li id="r10">
+              Yuxuan Li et al. (2026).
+              <a href="https://arxiv.org/abs/2610.27581"
+                >DuplexLedger: Benchmarking Transactional Memory in Full-Duplex
+                Speech Agents</a
+              >.
+              <span class="source-note" id="explain-10" data-number="10"
+                >DuplexLedger skips the interruption after a ten-second timeout
+                and reports how often the trigger fired.</span
+              >
+            </li>
+            <li id="r11">
+              Richard Yucheng He et al. (2026).
+              <a href="https://arxiv.org/abs/2611.02430"
+                >InteractionBench: Measuring Timing, Task Accuracy, Whisper and
+                Volume, and Grounding in Real-Time Voice Systems</a
+              >.
+              <span class="source-note" id="explain-11" data-number="11"
+                >In InteractionBench, three systems had sent three seconds of
+                audio when only 0.4 to 0.8 seconds had played.</span
+              >
+            </li>
+            <li id="r12">
+              Jiaheng Dong et al. (2026).
+              <a href="https://arxiv.org/abs/2610.17738"
+                >DuplexAct: How Interactive Are Frontier Full-Duplex Spoken
+                Language Models?</a
+              >
+              <span class="source-note" id="explain-12" data-number="12"
+                >If no suitable moment arises, DuplexAct plays the cue anyway
+                and checks whether it overlapped speech.</span
+              >
+            </li>
+            <li id="r13">
+              Guan-Ting Lin et al. (2025).
+              <a href="https://arxiv.org/abs/2510.07838"
+                >Full-Duplex-Bench-v2: A Multi-Turn Evaluation Framework for
+                Duplex Dialogue Systems with an Automated Examiner</a
+              >.
+              <span class="source-note" id="explain-13" data-number="13"
+                >The examiner in Full-Duplex-Bench v2 can rephrase a request
+                before moving to its next goal.</span
+              >
+            </li>
+            <li id="r14">
+              Soham Ray et al. (2026).
+              <a href="https://arxiv.org/abs/2603.13686"
+                >τ-Voice: Benchmarking Full-Duplex Voice Agents on Real-World
+                Domains</a
+              >.
+              <span class="source-note" id="explain-14" data-number="14"
+                >The evaluator can also vary the caller’s voice, speaking style,
+                and background noise while keeping the task fixed.</span
+              >
+            </li>
+            <li id="r15">
+              Kait Healy, Karsten Schroer, and Erika Kettleson (2026).
+              <a
+                href="https://developers.openai.com/cookbook/examples/audio/voice_agent_evaluation"
+                >GPT-Live evaluation guide</a
+              >. OpenAI Cookbook.
+              <span class="source-note" id="explain-15" data-number="15"
+                >RUN relays audio in 20 ms frames. It uses a separate 200 ms
+                interval for reporting.</span
+              >
+            </li>
+            <li id="r16">
+              Sungnyun Kim et al. (2026).
+              <a href="https://arxiv.org/abs/2610.08125"
+                >Conversation Is a Two-Body Problem: Dyadic Evaluation of
+                Full-Duplex Dialogue Models</a
+              >.
+              <span class="source-note" id="explain-16" data-number="16"
+                >DyaFDB pairs each model with itself and with other models to
+                study the effect of the partner.</span
+              >
+            </li>
+            <li id="r17">
+              Tara Bogavelli et al. (2026).
+              <a href="https://aclanthology.org/2026.findings-emnlp.2182/"
+                >EVA-Bench: A New End-to-end Framework for Evaluating Voice
+                Agents</a
+              >.
+              <span class="source-note" id="explain-17" data-number="17"
+                >EVA-Bench repeats a trial if the simulated user fails to follow
+                its instructions.</span
+              >
+            </li>
+            <li id="r18">
+              Riqiang Wang et al. (2026).
+              <a href="https://arxiv.org/html/2610.11015v3"
+                >Prompts versus Rules: Auditing and Controlling Speech
+                Naturalness Behaviors in Voice User Simulators</a
+              >.
+              <span class="source-note" id="explain-18" data-number="18"
+                >Wang and colleagues vary interruption frequency through rules.
+                This also changes which pause the simulator uses.</span
+              >
+            </li>
+            <li id="r19">
+              Xiangheng He et al. (2026).
+              <a href="https://arxiv.org/abs/2611.12118"
+                >Joi-Bench-Task: Benchmarking Task Coordination in Full-duplex
+                Voice Agents through Interactive Simulation</a
+              >.
+              <span class="source-note" id="explain-19" data-number="19"
+                >Joi-Bench-Task can trigger an intervention during tool
+                execution or when the caller hears a particular cue.</span
+              >
+            </li>
+            <li id="r20">
+              Siddhant Arora et al. (2025).
+              <a href="https://arxiv.org/abs/2503.01174"
+                >Talking Turns: Benchmarking Audio Foundation Models on
+                Turn-Taking Dynamics</a
+              >.
+              <span class="source-note" id="explain-20" data-number="20"
+                >In Talking Turns, participants choose their own topic or use a
+                suggested one.</span
+              >
+            </li>
+            <li id="r21">
+              David AI (2026).
+              <a href="https://research.withdavid.ai/blog/dial"
+                >DIAL: Dialogue Interaction Assessment Leaderboard</a
+              >.
+              <span class="source-note" id="explain-21" data-number="21"
+                >In the consumer setting of DIAL, participants draw on their own
+                lives while pursuing a scenario goal.</span
+              >
+            </li>
+            <li id="r22">
+              Artificial Analysis (2026).
+              <a href="https://artificialanalysis.ai/speech-to-speech/arena"
+                >Speech Agent Arena</a
+              >.
+              <a
+                href="https://artificialanalysis.ai/methodology/speech-to-speech-benchmarking"
+                >Evaluation methodology</a
+              >.
+              <span class="source-note" id="explain-22" data-number="22"
+                >In the Artificial Analysis Speech Agent Arena, participants try
+                the same scenario with two anonymous agents and choose which
+                they prefer. The arena fits a Bradley–Terry model to these votes
+                and reports ratings on an Elo scale.</span
+              >
+            </li>
+          </ol>
+        </section>
+      </article>
+    </div>
+```

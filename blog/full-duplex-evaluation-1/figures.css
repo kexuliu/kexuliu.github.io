@@ -1,0 +1,260 @@
+/* The axes, highlights and speech envelopes share the same time scale. */
+[hidden] { display: none !important; }
+.wide-figure {
+  --caller-ink: #287aaa;
+  --reply-ink: #62852c;
+  --mark: #986222;
+  --wash: #f5e7bb80;
+  --grid: #dfdfd9;
+  --step: 20%;
+  --gutter: 76px;
+  margin: 28px 0 32px;
+}
+.wide-figure .figure-card {
+  padding: 20px 26px;
+  border-radius: 14px;
+  background: #fcfcfa;
+  font: 13px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.switch { display: flex; flex-wrap: wrap; gap: 0 22px; margin: -5px 0 18px; }
+.switch button {
+  border: 0; background: none; padding: 7px 0; color: #646460;
+  font: 600 13px/1.4 var(--sans); cursor: pointer;
+}
+.switch button[aria-pressed="true"] {
+  color: var(--ink); text-decoration: underline; text-underline-offset: 5px;
+}
+.switch button:hover, .trial:enabled:hover b { color: var(--accent); }
+.wide-figure button:focus-visible { outline: 2px solid var(--caller-ink); outline-offset: 3px; }
+.reading, .rule, .timing-result { margin: 18px 0 0; font: 14px/1.48 var(--sans); }
+.key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; }
+.key span::before {
+  display: inline-block; width: 9px; height: 9px; margin-right: 6px;
+  content: ""; border-radius: 50%;
+}
+.caller-key::before { background: var(--caller-ink); }
+.assistant-key::before { background: var(--reply-ink); }
+.key .window-key::before { background: #f7eccb; border-radius: 0; border-left: 2px solid var(--mark); }
+.scale {
+  display: grid; grid-template-columns: repeat(5, 1fr) 0;
+  height: 22px; color: #666660; font: 12px/1 var(--sans);
+}
+.scale span { justify-self: start; white-space: nowrap; transform: translateX(-50%); }
+.scale span:first-child { transform: none; }
+.scale span:last-child { transform: translateX(-100%); }
+.track, .bands, .pair {
+  position: relative;
+  background: repeating-linear-gradient(to right, var(--grid) 0 1px, transparent 1px var(--step));
+  box-shadow: inset -1px 0 var(--grid);
+}
+.track::before, .bands::before, .bands::after, .pair::before, .pair::after {
+  position: absolute; top: var(--baseline); left: 0; right: 0;
+  height: 1px; content: ""; background: #babbb580;
+}
+.utterance {
+  position: absolute; top: var(--baseline); transform: translateY(-50%);
+  height: 42px; color: #343430; text-align: center;
+}
+.utterance img, .pair img { display: block; width: 100%; height: 100%; }
+.utterance span {
+  position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font: 15px/1.2 var(--serif);
+}
+
+/* Two independent responses to one caller recording, on a five-second clock. */
+.request-plot {
+  --baseline: 63%;
+  display: grid; grid-template-columns: var(--gutter) minmax(0,1fr);
+  grid-template-rows: 22px repeat(3, 78px);
+  padding-bottom: 24px;
+}
+.request-plot .scale { grid-area: 1 / 2; }
+.request-plot .lane { grid-column: 1; align-self: center; padding-top: 18px; font-weight: 600; }
+.caller-label, .caller-track { grid-row: 2; }
+.early-label, .early-track { grid-row: 3; }
+.late-label, .late-track { grid-row: 4; }
+.request-plot .track { grid-column: 2; }
+.interval {
+  grid-area: 2 / 2 / -1 / -1; position: relative;
+  margin-left: 32%; width: 16%; background: var(--wash);
+  border: solid var(--mark); border-width: 0 1px 1px; color: #77501d;
+}
+[data-measure="latency"] .interval { margin-left: 68%; width: 8%; }
+.interval span {
+  position: absolute; top: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%); font-weight: 600; white-space: nowrap;
+}
+.request { left: 0; width: 32%; }
+.day { left: 48%; width: 20%; }
+.early-track .early { left: 40%; width: 20%; }
+.late-track .late { left: 76%; width: 20%; }
+
+/* Each trial copies the reference up to its own cut, then runs independently. */
+[data-figure="trials"] { --step: 25%; --gutter: 110px; }
+.aligned-axis {
+  display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr);
+  margin: 24px 0 6px;
+}
+.aligned-axis strong { font-weight: 600; line-height: 1; }
+.aligned-axis .scale { grid-template-columns: repeat(4, 1fr) 0; }
+.reference-row {
+  display: grid;
+  grid-template-columns: repeat(100, minmax(0, 1fr));
+  row-gap: 3px;
+  margin: 0 0 6px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 16px;
+}
+.reference-row .pair { grid-area: 2 / 1 / 3 / -1; height: 82px; }
+.transcript { display: contents; }
+.spoken, .trial-words {
+  color: #343430;
+  font: 13px/1.2 var(--serif);
+  text-align: center;
+  text-wrap: balance;
+}
+.speech-time {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+/* Labels sit on the outside of their channel, leaving overlaps visible.
+   The two adjacent assistant phrases share the space around 6.8 seconds. */
+.spoken[data-speaker="caller"] { grid-row: 1; align-self: end; }
+.spoken[data-speaker="assistant"] { grid-row: 3; align-self: start; }
+.spoken.question { grid-column: 1 / 26; margin-left: -16px; }
+.spoken.cut-in { grid-column: 42 / 65; }
+.spoken.follow-up { grid-column: 66 / 94; }
+.spoken.offer { grid-column: 18 / 41; }
+.spoken.length { grid-column: 42 / 59; }
+.spoken.answer { grid-column: 60 / 76; }
+.spoken.time-offered { grid-column: 83 / 101; }
+.spoken[aria-current="true"] span:last-child {
+  background: #f5e7bb;
+  box-shadow: 2px 0 #f5e7bb, -2px 0 #f5e7bb;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.trial {
+  display: grid; grid-template-columns: var(--gutter) minmax(0,1fr);
+  width: 100%; align-items: center; padding: 7px 0;
+  appearance: none; border: 0; border-radius: 0; background: none;
+  font: inherit; color: inherit; text-align: left;
+}
+.pair { --baseline: 25%; display: block; height: 66px; }
+.pair::after { top: 75%; }
+.pair img { position: relative; z-index: 1; }
+.pair i { position: absolute; top: 0; bottom: 0; left: var(--at); border-left: 1px dashed #9a804e; }
+.trial .pair { margin-bottom: 21px; }
+.trial-words {
+  position: absolute; left: var(--middle); top: calc(100% + 2px);
+  transform: translateX(-50%); white-space: nowrap;
+}
+.trial:enabled { cursor: pointer; }
+.trial-label { display: grid; align-content: center; gap: 5px; }
+.trial-label b { font-weight: 600; }
+.trial-label span { color: #63635d; font-size: 12px; }
+.trial[aria-pressed="true"] b {
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mark);
+}
+.interactive-hint { margin: 11px 0 0; color: #62625b; font-size: 12px; }
+.window {
+  position: absolute; inset: 0 calc(100% - var(--end)) 0 var(--start);
+  background: var(--wash); border-left: 1.5px solid var(--mark);
+}
+.trial[aria-pressed="true"] .window { background: #f5e7bb; }
+.trial .pair::before, .trial .pair::after { right: calc(100% - var(--end)); }
+.trial-notes { margin-top: 10px; border-top: 1px solid var(--rule); }
+.trial-detail { padding-top: 15px; font: 14px/1.48 var(--sans); }
+.trial-detail p { margin: 5px 0 0; }
+
+/* Each call shares an eight-second clock. The question occupies 0–2 s.
+   The line follows the next recording, which lasts 1.6 s. */
+.timing { --step: 25%; }
+.timing .rule { margin: 0 0 14px; }
+.timing .key .cue-key::before {
+  width: 0; height: 12px; border-radius: 0;
+  border-left: 1px dashed var(--mark); vertical-align: -2px;
+}
+.timing .scale { grid-template-columns: repeat(4, 1fr) 0; margin-top: 20px; }
+.replay-call { --cue: 75%; --cut: 78%; }
+.replay-call + .replay-call { margin-top: 15px; }
+.call-heading {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; margin-bottom: 7px;
+}
+.call-heading strong { flex: none; font-weight: 600; }
+.call-status { color: #62625b; font-size: 12px; text-align: right; }
+.replay-lines {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px;
+  font: 14px/1.22 var(--serif); text-align: center; text-wrap: balance;
+}
+.opening-words, .cue-words { grid-area: 1 / 1; align-self: end; }
+.opening-words { width: 32%; }
+.cue-words { width: 30%; margin-left: calc(var(--cue) - 5%); }
+.reply-words { grid-area: 3 / 1; margin-left: var(--words-left); width: var(--words-width); }
+.bands { --baseline: 25%; grid-area: 2 / 1; height: 68px; }
+.bands::after { top: 75%; }
+.bands img { display: block; height: 50%; }
+.opening-wave { width: 25%; }
+.route-wave {
+  width: 100%;
+  /* Show 240 ms beyond the line to make overlap visible without
+     implying that the rest of the reply survives the interruption. */
+  clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+}
+.cue-mark {
+  position: absolute; top: 0; bottom: 0; left: var(--cue); width: 20%;
+}
+.cue-mark::after {
+  content: ""; position: absolute; inset: 0 auto 0 0;
+  border-left: 1px dashed var(--mark);
+}
+.cue-mark img { width: 100%; }
+.timing-result { border-top: 1px solid var(--rule); padding-top: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@media (max-width: 600px) {
+  .wide-figure { --gutter: 57px; }
+  .wide-figure .figure-card { padding: 16px 13px; }
+  .switch button { padding-block: 10px; }
+  .request-plot { font-size: 12px; }
+  .utterance span { font-size: 13px; }
+  .request span { left: 0; transform: none; }
+  .late-track .late span { left: auto; right: 0; transform: none; }
+  [data-figure="trials"] { --gutter: 0px; }
+  .aligned-axis, .trial { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .aligned-axis .scale { height: 14px; }
+  .trial-label { display: flex; align-items: baseline; gap: 10px; }
+  .trial-label, .call-heading { font-size: 12px; }
+  .spoken, .trial-words { font-size: 12px; }
+  .spoken.question { grid-column: 1 / 32; margin-left: 0; }
+  .spoken.cut-in { grid-column: 42 / 63; }
+  .spoken.follow-up { grid-column: 65 / 99; }
+  .spoken.offer { grid-column: 6 / 38; }
+  .spoken.length { grid-column: 39 / 60; }
+  .spoken.answer { grid-column: 61 / 80; }
+  .spoken.time-offered { grid-column: 82 / 101; }
+  .reference-row .pair { height: 72px; }
+  .pair { height: 57px; }
+  .replay-lines { font-size: 12px; }
+  .opening-words { width: 38%; }
+  .cue-words { width: 38%; margin-left: min(62%, calc(var(--cue) - 9%)); }
+  .bands { height: 60px; }
+  .timing .switch { gap: 0 15px; }
+  .key { gap: 6px 12px; }
+}
+@media (max-width: 370px) {
+  .request span { left: -12px; }
+  .day span { left: 0; transform: none; }
+  .spoken, .trial-words { font-size: 11px; }
+}
+@media print {
+  .switch, .interactive-hint { display: none; }
+  .spoken[aria-current="true"] span:last-child { background: none; box-shadow: none; }
+  [data-figure="trials"] { break-inside: auto; }
+  .reference-row, .trials, .trial-detail { break-inside: avoid; }
+  .trial-detail[hidden] { display: block !important; }
+  .figure-card { print-color-adjust: exact; }
+  figure { break-inside: avoid; }
+}
