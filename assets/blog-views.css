@@ -1,0 +1,40 @@
+.blog-view-count {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.listing-views {
+  display: block;
+}
+
+.blog-index .listing-views::before {
+  content: "·";
+  margin: 0 0.55em;
+}
+
+.article-views {
+  display: block;
+  margin-top: 1rem;
+  color: var(--muted);
+  font: 0.85rem/1.5 var(--sans);
+}
+
+@media (max-width: 640px) {
+  .blog-index .listing-views {
+    flex-basis: 100%;
+  }
+
+  .blog-index .listing-views::before {
+    content: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .release > .blog-view-count {
+    flex-basis: 100%;
+  }
+
+  .release > .blog-view-count::before {
+    content: none;
+  }
+}
