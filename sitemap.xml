@@ -2,18 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://kexuliu.github.io/research/index.html</loc>
-    <lastmod>2026-09-30T11:46:35.933Z</lastmod>
+    <lastmod>2026-12-09T19:59:17.284Z</lastmod>
   </url>
   <url>
-    <loc>https://kexuliu.github.io/index.html</loc>
-    <lastmod>2026-09-30T11:46:35.933Z</lastmod>
-  </url>
-  <url>
-    <loc>https://kexuliu.github.io/blog/index.html</loc>
-    <lastmod>2026-09-30T11:46:35.933Z</lastmod>
+    <loc>https://kexuliu.github.io/blog/full-duplex-evaluation-1/index.html</loc>
+    <lastmod>2026-12-09T19:59:17.282Z</lastmod>
   </url>
   <url>
     <loc>https://kexuliu.github.io/analysis/index.html</loc>
-    <lastmod>2026-09-30T11:46:35.896Z</lastmod>
+    <lastmod>2026-12-09T19:59:17.222Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kexuliu.github.io/index.html</loc>
+    <lastmod>2026-12-09T19:59:17.283Z</lastmod>
+  </url>
+  <url>
+    <loc>https://kexuliu.github.io/blog/index.html</loc>
+    <lastmod>2026-12-09T19:59:17.282Z</lastmod>
   </url>
 </urlset>

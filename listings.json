@@ -4,15 +4,19 @@
     "items": []
   },
   {
-    "listing": "/index.html",
+    "listing": "/analysis/index.html",
     "items": []
+  },
+  {
+    "listing": "/index.html",
+    "items": [
+      "/blog/full-duplex-evaluation-1/index.html"
+    ]
   },
   {
     "listing": "/blog/index.html",
-    "items": []
-  },
-  {
-    "listing": "/analysis/index.html",
-    "items": []
+    "items": [
+      "/blog/full-duplex-evaluation-1/index.html"
+    ]
   }
 ]
