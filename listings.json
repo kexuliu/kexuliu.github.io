@@ -4,18 +4,20 @@
     "items": []
   },
   {
-    "listing": "/analysis/index.html",
-    "items": []
-  },
-  {
     "listing": "/index.html",
     "items": [
+      "/blog/full-duplex-modeling/index.html",
       "/blog/full-duplex-evaluation-1/index.html"
     ]
   },
   {
+    "listing": "/analysis/index.html",
+    "items": []
+  },
+  {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/full-duplex-modeling/index.html",
       "/blog/full-duplex-evaluation-1/index.html"
     ]
   }
