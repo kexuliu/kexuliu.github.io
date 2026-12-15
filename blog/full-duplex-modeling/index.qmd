@@ -1,0 +1,481 @@
+---
+title: "Demystifying the Full-Duplex Modeling Paradigm"
+description: "**TL;DR** A full stop is a great convenience to the reader. It needn’t hold up the mouse. A full-duplex assistant can keep listening while it acts or speaks, using what it hears to decide its next move."
+author: Kexu Liu
+date: 2026-12-15
+image: cover.jpg
+image-alt: "Full-Duplex Modeling, framed by teal and orange trails of light"
+duration: "5 min read"
+draft: false
+toc: false
+navbar: false
+page-navigation: false
+open-graph:
+  image: share.jpg
+twitter-card:
+  image: share.jpg
+  card-style: summary_large_image
+format:
+  html:
+    template: _essay.html
+    minimal: true
+    theme: none
+    anchor-sections: false
+    link-external-newwindow: false
+resources:
+  - assets/
+  - article.js
+  - series.css
+  - article.css
+  - cover.jpg
+  - share.jpg
+---
+
+```{=html}
+<header class="article-header quarto-title-block" id="title-block-header">
+      <h1>Demystifying the <span>Full-Duplex</span> Modeling Paradigm</h1>
+      <p class="meta release">
+        <span class="byline">Kexu Liu</span>
+        <time datetime="2026-12-15">December 15, 2026</time>
+        <span class="reading-stats" title="Reading time at 220 words per minute, including headings and the figure caption.">
+          <span id="read-time">5</span> min read · <span id="word-count">934</span> words
+        </span>
+      </p>
+    </header>
+
+    <div class="opening">
+      <p class="article-summary">
+        <strong>TL;DR</strong> A full stop is a great convenience to the reader.
+        It needn’t hold up the mouse. A full-duplex assistant can keep listening
+        while it acts or speaks, using what it hears to decide its next move.
+      </p>
+      <h2 class="case-title" id="streams">Start with Parallel Streams</h2>
+      <p>
+        Now that <a href="https://openai.com/index/meet-skydive/">Skydive’s release</a>
+        has made the timing of human–computer interaction fashionable again,
+        let us ask how much of a sentence one needs to hear before one can act.
+      </p>
+      <p>
+        We can describe an everyday interaction as <strong>parallel
+        streams</strong> unfolding along a shared physical timeline.
+        I borrow this view from Thinking Machines Lab’s
+        <a href="https://thinkingmachines.ai/blog/interaction-models/"><em>Interaction Models</em></a>.
+      </p>
+      <p>
+        Give each input and output its own track. For an assistant working
+        at a computer, the inputs might include a live microphone signal,
+        a sequence of screen frames and the occasional key press. On the
+        output side we might record its speech, mouse clicks and typed
+        text. All these streams share a clock, even when the participants
+        politely take turns.
+      </p>
+    </div>
+
+    <figure class="overview framework" id="figure-1" aria-labelledby="stream-title" aria-describedby="stream-caption">
+      <div class="figure-card">
+        <div class="toolbar">
+          <div id="stream-title">Parallel streams</div>
+          <label class="unit-switch" hidden>
+            <input type="checkbox" id="show-units" checked aria-controls="partitions" />
+            Show modeling units
+          </label>
+        </div>
+        <div class="timeline">
+          <div class="axis row">
+            <b>Physical time</b>
+            <div class="ruler"><i>t<sub>0</sub></i><i>t<sub>1</sub></i><i>t<sub>2</sub></i><i>t<sub>3</sub></i><i>t<sub>4</sub></i><i>t<sub>5</sub></i><i>t<sub>6</sub></i><i>t<sub>7</sub></i><i>t<sub>8</sub></i></div>
+          </div>
+          <div class="tracks inputs" aria-label="Input streams">
+            <div class="group-title">Input streams</div>
+            <div class="row"><b>Signal</b>
+              <div class="track signal" aria-label="A continuous input"></div>
+            </div>
+            <div class="row"><b>Frames</b>
+              <div class="track frames"><i style="--shade:0.45"></i><i style="--shade:0.6"></i><i style="--shade:0.85"></i><i style="--shade:0.78"></i><i style="--shade:0.92"></i><i style="--shade:0.5"></i><i style="--shade:0.62"></i><i style="--shade:0.7"></i><i style="--shade:0.54"></i><i style="--shade:0.85"></i><i style="--shade:0.95"></i><i style="--shade:0.74"></i><i style="--shade:0.51"></i><i style="--shade:0.57"></i><i style="--shade:0.82"></i><i style="--shade:0.69"></i></div>
+            </div>
+            <div class="row"><b>Events</b>
+              <div class="track events"><i style="--a:0.48"></i><i style="--a:1.58"></i><i style="--a:2.45"></i><span class="marked" role="img" aria-label="An event occurs between t3 and t4"><em>New input</em></span><i style="--a:5.29"></i><i style="--a:6.72"></i><i style="--a:7.77"></i></div>
+            </div>
+          </div>
+          <div class="models" id="partitions" aria-label="Two alternative partitions of the same streams">
+            <div class="group-title">Modeling units</div>
+            <div class="row">
+              <b>Turn-based</b>
+              <div class="unit-row" role="img" aria-label="Three units. The first that can use the new input starts at t6.">
+                <span class="unit" style="grid-column:span 2"><i></i></span>
+                <span class="unit" style="grid-column:span 4"><i></i></span>
+                <span class="unit next" style="grid-column:span 2"><i></i></span>
+              </div>
+            </div>
+            <div class="row">
+              <b>Full-duplex</b>
+              <div class="unit-row" role="img" aria-label="Eight units. The first that can use the new input starts at t4.">
+                <span class="unit"><i></i></span>
+                <span class="unit"><i></i></span>
+                <span class="unit"><i></i></span>
+                <span class="unit"><i></i></span>
+                <span class="unit next"><i></i></span>
+                <span class="unit"><i></i></span>
+                <span class="unit"><i></i></span>
+                <span class="unit"><i></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="tracks outputs" aria-label="Output streams">
+            <div class="group-title">Output streams</div>
+            <div class="row"><b>Signal</b>
+              <div class="track blocks live"><i style="--a:0.38;--b:1.67"></i><i style="--a:2.14;--b:5.86"></i><i style="--a:6.45;--b:7.42"></i></div>
+            </div>
+            <div class="row"><b>Actions</b>
+              <div class="track events"><i style="--a:0.77"></i><i style="--a:1.16"></i><i style="--a:2.88"></i><i style="--a:3.44"></i><i style="--a:4.53"></i><i style="--a:5.61"></i><i style="--a:6.33"></i><i style="--a:7.18"></i></div>
+            </div>
+            <div class="row"><b>Symbols</b>
+              <div class="track blocks"><i style="--a:0.13;--b:0.59"></i><i style="--a:1.45;--b:2.23"></i><i style="--a:3.44;--b:4.44"></i><i style="--a:5.12;--b:5.57"></i><i style="--a:7.01;--b:7.92"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="framework-key">
+          <span class="update-key">Context update</span>
+          <span class="predict-key"><i></i>Prediction</span>
+          <span class="first-key">First unit that can use the new input</span>
+        </div>
+        <div class="rule" aria-label="Starting with the history and new inputs, the model updates its context and predicts the next output.">
+          <span>History</span><span>+</span><span class="fresh">New input</span>
+          <span class="arrow">→</span><span>Updated context</span>
+          <span class="arrow">→</span><span class="next-output">Next output</span>
+        </div>
+      </div>
+      <figcaption id="stream-caption">
+        <strong>Figure 1.</strong> Two ways to divide the same parallel
+        streams into modeling units. A new input arrives between
+        <i>t</i><sub>3</sub> and <i>t</i><sub>4</sub>. The next context
+        update comes at <i>t</i><sub>6</sub> in the turn-based example
+        and <i>t</i><sub>4</sub> in the full-duplex example.
+        This schematic follows the distinction between physical time and
+        model sequence in <a href="https://thinkingmachines.ai/blog/interaction-models/">Thinking Machines Lab’s <em>Interaction Models</em></a>.
+      </figcaption>
+    </figure>
+
+    <div class="page-grid">
+      <nav class="toc" aria-label="Table of contents">
+        <div class="toc-label">On this page</div>
+        <a href="#streams">Start with Parallel Streams</a>
+        <a href="#turns">Turn-Based Modeling</a>
+        <a href="#duplex">Full-Duplex Modeling</a>
+        <a href="#two-things">Two Things Matter: Modeling Paradigm and Execution Paradigm</a>
+        <a href="#references">References</a>
+      </nav>
+      <article>
+        <p>
+          Now put the model between the streams. Each dashed box in
+          Figure 1 begins with a dot. Here the model adds new observations
+          to the history of what it has seen, heard and done.
+          From this updated <strong>context</strong>
+          it predicts the next stretch of output, shown by the arrow.
+          Sometimes the best prediction is to wait.
+        </p>
+        <p>
+          I’ll call one such update and the prediction it supports a
+          <strong>modeling unit</strong>.<a class="note" href="#ref-1" aria-label="Reference 1" aria-describedby="note-1">1</a>
+          Where, then, shall we put the dots?
+        </p>
+
+        <section class="case-study" id="turns">
+          <h2 class="case-title">Turn-Based Modeling</h2>
+          <p>
+            One sensible place is the end of a turn. Let the user finish
+            a request, add it to the context, then generate a reply. In
+            Figure 1 the model starts a reply at <i>t</i><sub>2</sub>.
+            It may predict hundreds of tokens as it goes. Its own words
+            accumulate in the context, but the new event on the input
+            stream has to wait until <i>t</i><sub>6</sub>.
+          </p>
+          <p>
+            Consider the hiking question in OpenAI’s
+            <a href="https://openai.com/index/introducing-gpt-live/#turn-based-heading">Advanced Voice Mode example</a>.
+            The speaker muses about the weekend, considers a hike and
+            finally asks for a trail in Golden Gate Park. The assistant
+            waits through all three thoughts, then recommends Strawberry
+            Hill Loop. A turn detector decides when the speaker has
+            finished.<a class="note" href="#ref-2" aria-label="Reference 2" aria-describedby="note-2">2</a>
+          </p>
+          <p>
+            A computer can take turns too. In OpenAI’s original
+            Computer-Using Agent (CUA), a screenshot enters the context,
+            the model chooses an action, and the computer executes it.
+            A fresh screenshot shows the result.<a class="note" href="#ref-3" aria-label="Reference 3" aria-describedby="note-3">3</a>
+            For instance, after a click on <em>Compose</em>, the next
+            screenshot tells the model where to type. A single user
+            request can occupy many of these exchanges with the desktop.
+          </p>
+        </section>
+
+        <section class="case-study" id="duplex">
+          <h2 class="case-title">Full-Duplex Modeling</h2>
+          <p>
+            Suppose we put the dots <em>inside</em> a turn. In the lower
+            row of Figure 1 the new event can enter the context at
+            <i>t</i><sub>4</sub>, while the output is still in progress.
+            The model can let what it just heard or saw change what it
+            does next. One spoken sentence can now span many modeling units.
+          </p>
+          <p>
+            <strong>Acting while listening.</strong> In the
+            <a href="https://www.youtube.com/watch?v=PTuBIC_1tmc&amp;t=75s">Skydive launch film</a>,
+            a man asks the assistant to capture an elevation chart, email
+            it to Leah and suggest allowing six or seven days for a hike.
+            Pause just after the words “this chart.” The screen supplies
+            the meaning of <em>this</em>. We already know enough to take
+            the screenshot. We have yet to hear Leah’s name.
+          </p>
+          <figure class="overview case-figure" id="figure-2" aria-label="Acting while listening" aria-describedby="caption-2">
+            <div class="figure-card">
+              <div class="case-top"><strong>Acting while listening</strong>
+                <div class="key"><span class="input-key">Input</span><span class="output-key">Output</span><span class="update-key">Context update</span></div>
+              </div>
+              <div class="trace" style="--stop:60%">
+                <div class="trace-head">
+                  <h3>Turn-based</h3>
+                  <div class="scale"><span class="end-label">User finishes</span><span class="end-axis"><span class="long">Physical time</span><span class="short">Time</span> <span aria-hidden="true">⟶</span></span></div>
+                </div>
+                <div class="finish" aria-hidden="true"></div>
+                <div class="lane incoming">
+                  <strong>User speech</strong>
+                  <div class="rail">
+                    <div class="span" style="--start:0%;--end:20%"><span class="long">Capture this chart</span><span class="short">Capture chart</span></div>
+                    <div class="span" style="--start:20%;--end:40%"><span class="long">Email it to Leah</span><span class="short">Email Leah</span></div>
+                    <div class="span" style="--start:40%;--end:60%"><span class="long">Suggest 6–7 days</span><span class="short">6 or 7 days</span></div>
+                  </div>
+                </div>
+                <div class="lane incoming screen">
+                  <strong>Screen</strong>
+                  <div class="rail">
+                    <div class="span" style="--start:0%;--end:76%"><svg aria-hidden="true" viewBox="0 0 24 18"><path d="M2 2v13h20M5 11l5-6 4 4 4-6 3 3"/></svg><span class="long">Elevation chart</span><span class="short">Chart</span></div>
+                    <div class="span" style="--start:76%;--end:86.67%"><svg aria-hidden="true" viewBox="0 0 24 18"><rect x="2" y="2" width="20" height="14" rx="2"/><path d="M3 4l9 6 9-6"/></svg>Draft</div>
+                    <div class="span" style="--start:86.67%;--end:100%"><svg aria-hidden="true" viewBox="0 0 24 18"><path d="M7 10l8-7a3.5 3.5 0 015 5L10 16A5 5 0 013 9l9-8M8 10l7-6a1.8 1.8 0 012 3l-8 6"/></svg><span class="long">Attached</span><span class="short">+ chart</span></div>
+                  </div>
+                </div>
+                <div class="lane units">
+                  <strong>Modeling units</strong>
+                  <div class="rail" role="img" aria-label="The model first uses the complete spoken request, then receives the result of each computer action.">
+                    <span class="waiting">Waiting for the <span class="long">request to end</span><span class="short">end</span></span>
+                    <div class="decisions" style="--offset:60%" aria-hidden="true"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+                <div class="lane outgoing">
+                  <strong>Actions</strong>
+                  <div class="rail">
+                    <div class="span" style="--start:61%;--end:72%"><span class="long">Capture</span><span class="short">Grab</span></div>
+                    <div class="span" style="--start:74.33%;--end:85.34%"><span class="long">Attach</span><span class="short">Add</span></div>
+                    <div class="span" style="--start:87.67%;--end:99.5%"><span class="long">Type reply</span><span class="short">Type</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="trace" style="--stop:60%">
+                <div class="trace-head">
+                  <h3>Full-duplex</h3>
+                  <div class="scale"><span class="end-label">User finishes</span><span class="end-axis"><span class="long">Physical time</span><span class="short">Time</span> <span aria-hidden="true">⟶</span></span></div>
+                </div>
+                <div class="finish" aria-hidden="true"></div>
+                <div class="lane incoming">
+                  <strong>User speech</strong>
+                  <div class="rail">
+                    <div class="span" style="--start:0%;--end:20%"><span class="long">Capture this chart</span><span class="short">Capture chart</span></div>
+                    <div class="span" style="--start:20%;--end:40%"><span class="long">Email it to Leah</span><span class="short">Email Leah</span></div>
+                    <div class="span" style="--start:40%;--end:60%"><span class="long">Suggest 6–7 days</span><span class="short">6 or 7 days</span></div>
+                  </div>
+                </div>
+                <div class="lane incoming screen">
+                  <strong>Screen</strong>
+                  <div class="rail">
+                    <div class="span" style="--start:0%;--end:45%"><svg aria-hidden="true" viewBox="0 0 24 18"><path d="M2 2v13h20M5 11l5-6 4 4 4-6 3 3"/></svg><span class="long">Elevation chart</span><span class="short">Chart</span></div>
+                    <div class="span" style="--start:45%;--end:56%"><svg aria-hidden="true" viewBox="0 0 24 18"><rect x="2" y="2" width="20" height="14" rx="2"/><path d="M3 4l9 6 9-6"/></svg>Draft</div>
+                    <div class="span" style="--start:56%;--end:100%"><svg aria-hidden="true" viewBox="0 0 24 18"><path d="M7 10l8-7a3.5 3.5 0 015 5L10 16A5 5 0 013 9l9-8M8 10l7-6a1.8 1.8 0 012 3l-8 6"/></svg><span class="long">Attached</span><span class="short">+ chart</span></div>
+                  </div>
+                </div>
+                <div class="lane units">
+                  <strong>Modeling units</strong>
+                  <div class="rail" role="img" aria-label="The model repeatedly takes in new input while producing output.">
+                    <div class="decisions" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+                <div class="lane outgoing">
+                  <strong>Actions</strong>
+                  <div class="rail">
+                    <div class="span" style="--start:21%;--end:32%"><span class="long">Capture</span><span class="short">Grab</span></div>
+                    <div class="span" style="--start:41%;--end:55%"><span class="long">Attach</span><span class="short">Add</span></div>
+                    <div class="span" style="--start:61%;--end:77%"><span class="long">Type reply</span><span class="short">Type</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption id="caption-2">
+              <strong>Figure 2.</strong> At the dashed line the speaker
+              finishes the request. In the upper example the first action
+              is still to come. In the lower one the chart is already attached.
+              Both timelines are schematic, based on the
+              <a href="https://www.youtube.com/watch?v=PTuBIC_1tmc&amp;t=75s">Skydive film at 1:15</a>.
+            </figcaption>
+          </figure>
+          <p>
+            <strong>An instruction can be complete for one decision and
+            incomplete for the next.</strong> Skydive receives speech as a
+            stream of audio tokens and keeps seeing the desktop as actions
+            run.<a class="note" href="#ref-4" aria-label="Reference 4" aria-describedby="note-4">4</a>
+            It can listen for the recipient while it captures the chart.
+            Once the draft opens, that too becomes part of its input.
+            The speaker is still explaining his plans, and the assistant
+            can already see the result of its first few actions.
+          </p>
+          <p>
+            <strong>Speaking while listening.</strong> In
+            <a href="https://openai.com/index/introducing-gpt-live/#gpt-live-1-heading">GPT-Live’s version of the Golden Gate Park conversation</a>,
+            the speaker is still talking about the weekend when the
+            assistant says “Mm-hmm.” The word <em>hike</em> is still
+            several seconds away.<a class="note" href="#ref-5" aria-label="Reference 5" aria-describedby="note-5">5</a>
+            There is enough context to acknowledge the speaker, and very
+            little on which to recommend a trail.
+          </p>
+          <figure class="overview case-figure" id="figure-3" aria-label="Speaking while listening" aria-describedby="caption-3">
+            <div class="figure-card">
+              <div class="case-top"><strong>Speaking while listening</strong>
+                <div class="key"><span class="input-key">Input</span><span class="output-key">Output</span><span class="update-key">Context update</span></div>
+              </div>
+              <div class="trace" style="--stop:57.25%">
+                <div class="trace-head">
+                  <h3>Turn-based</h3>
+                  <div class="scale"><span class="end-label">User finishes</span><span class="end-axis"><span class="long">20 seconds</span><span class="short">20 s</span> <span aria-hidden="true">⟶</span></span></div>
+                </div>
+                <div class="finish" aria-hidden="true"></div>
+                <div class="lane incoming">
+                  <strong>User speech</strong>
+                  <div class="rail">
+                    <div class="span" style="--start:0%;--end:27.25%"><span class="long">Weekend plans</span><span class="short">Weekend</span></div>
+                    <div class="span" style="--start:27.25%;--end:45.25%"><span class="long">A hike</span><span class="short">Hike</span></div>
+                    <div class="span" style="--start:45.25%;--end:57.25%"><span class="long">Which trail?</span><span class="short">Trail?</span></div>
+                  </div>
+                </div>
+                <div class="lane units">
+                  <strong>Modeling units</strong>
+                  <div class="rail" role="img" aria-label="The model uses the completed request to generate a reply.">
+                    <span class="waiting">Waiting for the <span class="long">request to end</span><span class="short">end</span></span>
+                    <div class="decisions" style="--offset:57.25%" aria-hidden="true"><i></i></div>
+                  </div>
+                </div>
+                <div class="lane outgoing spoken">
+                  <strong>Assistant speech</strong>
+                  <div class="rail">
+                    <div class="span" style="--start:65.25%;--end:94.95%"><span class="long">Strawberry Hill Loop</span><span class="short">Trail suggestion</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="trace" style="--stop:56.05%">
+                <div class="trace-head">
+                  <h3>Full-duplex</h3>
+                  <div class="scale"><span class="end-label">User finishes</span><span class="end-axis"><span class="long">20 seconds</span><span class="short">20 s</span> <span aria-hidden="true">⟶</span></span></div>
+                </div>
+                <div class="finish" aria-hidden="true"></div>
+                <div class="lane incoming">
+                  <strong>User speech</strong>
+                  <div class="rail">
+                    <div class="span" style="--start:0%;--end:27.35%"><span class="long">Weekend plans</span><span class="short">Weekend</span></div>
+                    <div class="span" style="--start:27.35%;--end:42%"><span class="long">A hike</span><span class="short">Hike</span></div>
+                    <div class="span" style="--start:42%;--end:56.05%"><span class="long">Which trail?</span><span class="short">Trail?</span></div>
+                  </div>
+                </div>
+                <div class="lane units">
+                  <strong>Modeling units</strong>
+                  <div class="rail" role="img" aria-label="The model repeatedly takes in new input while producing output.">
+                    <div class="decisions" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+                <div class="lane outgoing spoken">
+                  <strong>Assistant speech</strong>
+                  <div class="rail">
+                    <div class="span ack" style="--start:8%;--end:10.5%"><span>Mm-hmm</span></div>
+                    <div class="span ack" style="--start:27.35%;--end:29.65%"><span>Right</span></div>
+                    <div class="span ack" style="--start:44.5%;--end:48.5%"><span>Um, yeah</span></div>
+                    <div class="span" style="--start:58.75%;--end:90.85%"><span class="long">Strawberry Hill Loop</span><span class="short">Trail suggestion</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption id="caption-3">
+              <strong>Figure 3.</strong> The same hiking question in OpenAI’s
+              <a href="https://openai.com/index/introducing-gpt-live/#turn-based-heading">Advanced Voice Mode</a>
+              and <a href="https://openai.com/index/introducing-gpt-live/#gpt-live-1-heading">GPT-Live</a>
+              clips. Speech timings come from the recordings, aligned at
+              the start of the speaker’s weekend plans. The dots are illustrative.
+            </figcaption>
+          </figure>
+          <p>
+            GPT-Live keeps processing the speaker’s voice as it produces
+            its own. It can decide many times a second whether to keep
+            talking, fall silent or speak up. In the example it offers two
+            more brief acknowledgments, hears which park the speaker has
+            in mind, then recommends a trail.
+          </p>
+          <p>
+            How might a model arrange these streams internally? A
+            <strong>parallel</strong> representation, as in Moshi, gives
+            input and output a shared time index.<a class="note" href="#ref-6" aria-label="Reference 6" aria-describedby="note-6">6</a>
+            An <strong>interleaved</strong> representation, as in MiniCPM-o
+            4.5, alternates small groups of input and output within a
+            single sequence.<a class="note" href="#ref-7" aria-label="Reference 7" aria-describedby="note-7">7</a>
+            Either way, the physical streams can overlap. What matters is
+            that fresh input can shape the next part of an ongoing response.
+          </p>
+        </section>
+
+        <section class="case-study" id="two-things">
+          <h2 class="case-title">Two Things Matter: Modeling Paradigm and Execution Paradigm</h2>
+          <p>
+            <strong>Modeling paradigm.</strong> At what granularity does
+            the model take in new information, organize its context and
+            predict what to do next?
+          </p>
+          <p>
+            <strong>Execution paradigm.</strong> How does the system
+            schedule perception, inference and action in physical time?
+            Which can run together, and which must wait?
+          </p>
+        </section>
+
+        <section class="references" id="references" aria-labelledby="references-title">
+          <h2 id="references-title">References</h2>
+          <ol>
+            <li id="ref-1">Thinking Machines Lab (2026).
+              <a href="https://thinkingmachines.ai/blog/interaction-models/">Interaction Models: A Scalable Approach to Human-AI Collaboration</a>.
+              <span class="source-note" id="note-1" data-number="1">In TML-Interaction-Small, each “micro-turn” covers 200 ms. That gives the model five opportunities per second to take in new input and respond.</span>
+            </li>
+            <li id="ref-2">OpenAI (2026).
+              <a href="https://openai.com/index/introducing-gpt-live/#turn-based-voice-models">Introducing GPT-Live, turn-based voice models</a>.
+              <span class="source-note" id="note-2" data-number="2">In the Advanced Voice Mode recording the request ends at 18.40 s. The assistant begins to answer at 20.00 s.</span>
+            </li>
+            <li id="ref-3">OpenAI (2025).
+              <a href="https://openai.com/index/computer-using-agent/">Computer-Using Agent</a>.
+              <span class="source-note" id="note-3" data-number="3">Here a turn is one exchange with the screen. Figure 2 pairs this loop with a voice interface that waits for a complete request.</span>
+            </li>
+            <li id="ref-4">OpenAI (2026).
+              <a href="https://openai.com/index/meet-skydive/#how-we-built-this">Meet Skydive</a> and
+              <a href="https://www.youtube.com/watch?v=PTuBIC_1tmc&amp;t=75s">the launch film, 1:15–1:26</a>.
+              <span class="source-note" id="note-4" data-number="4">OpenAI describes starting work before the request ends. The release gives no exact update schedule.</span>
+            </li>
+            <li id="ref-5">OpenAI (2026).
+              <a href="https://openai.com/index/introducing-gpt-live/#continuous-interaction">Introducing GPT-Live, continuous interaction</a> and
+              <a href="https://openai.com/index/continuous-voice-interaction-with-gpt-live/#moving-from-turn-taking-to-streaming">the engineering account</a>.
+              <span class="source-note" id="note-5" data-number="5">In the GPT-Live clip the user speaks from 5.25 to 16.46 s. The three acknowledgments start at 6.85, 10.72 and 14.15 s.</span>
+            </li>
+            <li id="ref-6">Alexandre Défossez et al. (2024).
+              <a href="https://arxiv.org/html/2410.00037v2#S3.SS4.SSS3">Moshi: a speech-text foundation model for real-time dialogue</a>, §3.4.3.
+              <span class="source-note" id="note-6" data-number="6">Streams can share a time index even when the model predicts their values in a particular order.</span>
+            </li>
+            <li id="ref-7">Junbo Cui et al. (2026).
+              <a href="https://arxiv.org/html/2604.27393v1#S3.SS2">MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction</a>, §§3.2–3.3.
+              <span class="source-note" id="note-7" data-number="7">An interleaved unit can include a variable amount of output, including a decision to keep listening.</span>
+            </li>
+          </ol>
+        </section>
+      </article>
+    </div>
+```
